@@ -1,0 +1,13 @@
+{
+  "draft_id": "draft-demo-1",
+  "language": "hi",
+  "message_native": "नमस्ते, PP granules के ₹56/kg रेट के लिए धन्यवाद। कृपया बताइए कि हमारी फैक्ट्री तक फ्रेट प्रति किलो कितना लगेगा?",
+  "message_english": "Hello, thank you for your rate of Rs 56/kg for PP granules. Could you please tell us the freight per kg to deliver to our factory?",
+  "needs_owner_approval": true,
+  "guardrail": {
+    "passed": true,
+    "issues": []
+  },
+  "provider": "mock",
+  "_alt_kn": "ನಮಸ್ಕಾರ, PP granules ಗೆ ₹56/kg ದರಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ನಮ್ಮ ಫ್ಯಾಕ್ಟರಿಗೆ ಪ್ರತಿ ಕೆಜಿಗೆ ಸಾಗಣೆ (freight) ಎಷ್ಟು ಆಗುತ್ತದೆ ಎಂದು ದಯವಿಟ್ಟು ತಿಳಿಸಿ. (needs native-speaker review)"
+}
