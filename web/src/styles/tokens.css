@@ -12,6 +12,11 @@
   --positive: #166534;
   --caution: #92400e;
   --danger: #b91c1c;
+  /* Text-colour names used by some components; the palette above already meets WCAG AA. */
+  --accent-text: var(--accent);
+  --positive-text: var(--positive);
+  --caution-text: var(--caution);
+  --danger-text: var(--danger);
   --glass-bg: rgba(246, 244, 239, 0.82);
   --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   --spotlight-color: rgba(10, 92, 255, 0.06);
