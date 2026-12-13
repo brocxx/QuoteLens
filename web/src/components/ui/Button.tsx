@@ -28,7 +28,16 @@ const sizeStyles: Record<ButtonSize, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", size = "md", loading = false, icon, children, className = "", disabled, ...rest },
+  {
+    variant = "primary",
+    size = "md",
+    loading = false,
+    icon,
+    children,
+    className = "",
+    disabled,
+    ...rest
+  },
   ref,
 ) {
   return (

@@ -52,7 +52,14 @@ export function OneQuestionCard({ result, onDraftMessage }: OneQuestionCardProps
               fill="none"
               aria-hidden="true"
             >
-              <circle cx="14" cy="14" r="12" stroke="currentColor" strokeWidth="1.75" opacity="0.3" />
+              <circle
+                cx="14"
+                cy="14"
+                r="12"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                opacity="0.3"
+              />
               <motion.path
                 d="M9 14.5l3.5 3.5L19.5 10"
                 stroke="currentColor"

@@ -249,8 +249,7 @@ export function MessageApproval({
                 </Button>
               </div>
               <p className="text-[12px] text-[var(--muted)] m-0">
-                QuoteLens never sends messages itself. Copy or open in WhatsApp to send it
-                yourself.
+                QuoteLens never sends messages itself. Copy or open in WhatsApp to send it yourself.
               </p>
             </div>
           )}

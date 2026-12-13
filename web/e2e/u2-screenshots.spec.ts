@@ -12,12 +12,18 @@ test("U2 intake and verify split view", async ({ page }) => {
     await page.goto("/new");
     await page.getByRole("button", { name: "Use sample messages" }).click();
     await page.waitForTimeout(350);
-    await page.screenshot({ path: `docs/screenshots/u2-${vp.tag}-intake-light.png`, fullPage: true });
+    await page.screenshot({
+      path: `docs/screenshots/u2-${vp.tag}-intake-light.png`,
+      fullPage: true,
+    });
 
     await page.getByRole("button", { name: "Extract and verify quotes" }).click();
     await expect(page.getByRole("heading", { name: "Verify extracted fields" })).toBeVisible();
     await page.waitForTimeout(350);
-    await page.screenshot({ path: `docs/screenshots/u2-${vp.tag}-verify-light.png`, fullPage: true });
+    await page.screenshot({
+      path: `docs/screenshots/u2-${vp.tag}-verify-light.png`,
+      fullPage: true,
+    });
   }
 
   // Dark verify check at 1440

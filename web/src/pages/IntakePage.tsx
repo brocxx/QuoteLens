@@ -31,10 +31,8 @@ const SAMPLE_MESSAGES = [
 const BASIS_DESC: Record<Basis, string> = {
   net_cost:
     "Excludes recoverable GST when you are ITC-eligible. Best for comparing true material cost.",
-  cash_outflow:
-    "Total cash paid at invoice including GST. Useful when working capital is tight.",
-  financing_adjusted:
-    "Credits supplier payment terms using your annual cost of capital.",
+  cash_outflow: "Total cash paid at invoice including GST. Useful when working capital is tight.",
+  financing_adjusted: "Credits supplier payment terms using your annual cost of capital.",
 };
 
 const EXTRACTION_STEPS = ["Reading sources", "Finding rates", "Linking sources"] as const;
@@ -50,7 +48,10 @@ function DropZoneIllustration({ active }: { active: boolean }) {
   const shift = active && !prefersReduced ? 6 : 0;
 
   return (
-    <div className="relative h-14 w-44 mx-auto mb-3 flex items-center justify-center" aria-hidden="true">
+    <div
+      className="relative h-14 w-44 mx-auto mb-3 flex items-center justify-center"
+      aria-hidden="true"
+    >
       <motion.div
         animate={{ x: shift, y: active ? 2 : 0, rotate: active ? -4 : -8 }}
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
@@ -250,7 +251,10 @@ export function IntakePage() {
 
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor="pasted-quotes" className="text-[14px] font-medium text-[var(--ink)]">
+                <label
+                  htmlFor="pasted-quotes"
+                  className="text-[14px] font-medium text-[var(--ink)]"
+                >
                   Paste WhatsApp messages
                 </label>
                 <button
@@ -338,11 +342,17 @@ export function IntakePage() {
                         ) : (
                           <span
                             className={`h-2.5 w-2.5 rounded-full shrink-0 ${
-                              current ? "bg-[var(--accent)] animate-pulse" : "bg-[var(--hairline-strong)]"
+                              current
+                                ? "bg-[var(--accent)] animate-pulse"
+                                : "bg-[var(--hairline-strong)]"
                             }`}
                           />
                         )}
-                        <span className={current ? "text-[var(--ink)] font-medium" : "text-[var(--muted)]"}>
+                        <span
+                          className={
+                            current ? "text-[var(--ink)] font-medium" : "text-[var(--muted)]"
+                          }
+                        >
                           {label}
                         </span>
                       </div>
@@ -361,7 +371,12 @@ export function IntakePage() {
             )}
 
             <div className="sticky bottom-3 z-20 sm:static flex justify-end pt-1">
-              <Button size="lg" loading={loading} onClick={handleSubmit} className="w-full sm:w-auto">
+              <Button
+                size="lg"
+                loading={loading}
+                onClick={handleSubmit}
+                className="w-full sm:w-auto"
+              >
                 Extract and verify quotes
               </Button>
             </div>
@@ -378,7 +393,10 @@ export function IntakePage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="material-label" className="block text-[13px] font-medium text-[var(--muted)]">
+            <label
+              htmlFor="material-label"
+              className="block text-[13px] font-medium text-[var(--muted)]"
+            >
               Material
             </label>
             <input
@@ -391,7 +409,10 @@ export function IntakePage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="order-qty" className="block text-[13px] font-medium text-[var(--muted)]">
+            <label
+              htmlFor="order-qty"
+              className="block text-[13px] font-medium text-[var(--muted)]"
+            >
               Order quantity
             </label>
             <div className="relative">

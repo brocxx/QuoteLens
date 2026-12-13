@@ -9,16 +9,7 @@ type SliderProps = {
   id?: string;
 };
 
-export function Slider({
-  value,
-  min,
-  max,
-  step = 1,
-  onChange,
-  label,
-  unit = "",
-  id,
-}: SliderProps) {
+export function Slider({ value, min, max, step = 1, onChange, label, unit = "", id }: SliderProps) {
   return (
     <div className="space-y-2">
       {label && (

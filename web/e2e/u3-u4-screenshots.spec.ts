@@ -32,7 +32,9 @@ test("U3 and U4 decision, approval, reply, stable, and cases", async ({ page }) 
   await page.getByRole("button", { name: /Use sample reply/ }).click();
   await page.getByRole("button", { name: "Parse reply" }).click();
   await page.getByRole("button", { name: "Confirm and recalculate" }).click();
-  await expect(page.getByRole("heading", { name: /Decision is stable: Supplier C/i })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Decision is stable: Supplier C/i }),
+  ).toBeVisible();
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);

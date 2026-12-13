@@ -53,9 +53,7 @@ export function LandingPage() {
       {/* 1. Split Hero */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-4 lg:pt-8">
         <div className="lg:col-span-6 space-y-6">
-          <p className="micro-label text-[var(--accent)]">
-            FOR SMALL FACTORIES · SUPPLIER QUOTES
-          </p>
+          <p className="micro-label text-[var(--accent)]">FOR SMALL FACTORIES · SUPPLIER QUOTES</p>
           <h1 className="text-[44px] leading-[48px] sm:text-[64px] sm:leading-[68px] lg:text-[72px] lg:leading-[74px] font-semibold tracking-[-0.04em] text-[var(--ink)]">
             Know which missing detail{" "}
             <span className="font-serif-accent text-[var(--accent)]">changes</span> your decision.
@@ -93,7 +91,10 @@ export function LandingPage() {
       <ScrollStory />
 
       {/* 3. Numbers strip */}
-      <section aria-label="Worked example figures" className="border-y border-[var(--hairline)] py-12">
+      <section
+        aria-label="Worked example figures"
+        className="border-y border-[var(--hairline)] py-12"
+      >
         <div className="flex items-center justify-between gap-4 mb-8">
           <p className="micro-label">WORKED EXAMPLE · SYNTHETIC NUMBERS</p>
           <button
@@ -140,7 +141,8 @@ export function LandingPage() {
         <div className="space-y-2 max-w-2xl">
           <p className="micro-label">DETERMINISTIC BOUNDARY</p>
           <h2 className="text-[28px] sm:text-[36px] leading-[42px] font-semibold tracking-[-0.03em] text-[var(--ink)]">
-            AI reads and drafts. Code calculates and ranks. <span className="font-serif-accent">You</span> approve.
+            AI reads and drafts. Code calculates and ranks.{" "}
+            <span className="font-serif-accent">You</span> approve.
           </h2>
         </div>
 
@@ -180,7 +182,10 @@ export function LandingPage() {
                   minimax regret.
                 </li>
                 <li className="border-t border-[var(--hairline)] pt-2.5 flex items-center gap-2">
-                  <Lock className="h-3.5 w-3.5 text-[var(--positive)] shrink-0" aria-hidden="true" />
+                  <Lock
+                    className="h-3.5 w-3.5 text-[var(--positive)] shrink-0"
+                    aria-hidden="true"
+                  />
                   Never guesses missing bounds, never awards orders, never sends messages.
                 </li>
               </ul>

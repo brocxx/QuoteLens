@@ -57,9 +57,7 @@ export const IntervalStrip = memo(function IntervalStrip({
     .filter((x) => x.sticker !== null);
   const cheapestSticker =
     stickerPairs.length > 0
-      ? stickerPairs.reduce((best, cur) =>
-          cur.sticker!.lo < best.sticker!.lo ? cur : best,
-        )
+      ? stickerPairs.reduce((best, cur) => (cur.sticker!.lo < best.sticker!.lo ? cur : best))
       : null;
 
   return (
@@ -67,7 +65,9 @@ export const IntervalStrip = memo(function IntervalStrip({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] pb-4">
         <div>
           <p className="micro-label">
-            {viewMode === "delivered" ? "LANDED COST INTERVALS · ₹/KG" : "STICKER PRICE ONLY · ₹/KG"}
+            {viewMode === "delivered"
+              ? "LANDED COST INTERVALS · ₹/KG"
+              : "STICKER PRICE ONLY · ₹/KG"}
           </p>
           <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink)] mt-0.5">
             {viewMode === "delivered"

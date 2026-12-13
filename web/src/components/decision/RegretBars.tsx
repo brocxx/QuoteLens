@@ -28,7 +28,9 @@ export function RegretBars({ result }: { result: AnalyzeResult }) {
           return (
             <div key={c.quote_id} className="space-y-1">
               <div className="flex items-center justify-between text-[13px]">
-                <span className={isPick ? "font-semibold text-[var(--ink)]" : "text-[var(--muted)]"}>
+                <span
+                  className={isPick ? "font-semibold text-[var(--ink)]" : "text-[var(--muted)]"}
+                >
                   {c.supplier_name} {isPick ? "(Pick)" : ""}
                 </span>
                 <AnimatedNumber

@@ -37,7 +37,10 @@ export function StepRail({ current }: { current: WorkflowStep }) {
                 {s.label}
               </span>
               {idx < STEPS.length - 1 && (
-                <span aria-hidden="true" className="hidden sm:inline-block w-6 h-px bg-[var(--hairline)]" />
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:inline-block w-6 h-px bg-[var(--hairline)]"
+                />
               )}
             </li>
           );

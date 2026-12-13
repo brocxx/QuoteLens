@@ -173,7 +173,9 @@ function IntervalFieldEditor({
             <select
               aria-label={`${label} basis`}
               value={basisValue}
-              onChange={(e) => onBasisChange(e.target.value as "per_kg" | "per_tonne" | "per_order")}
+              onChange={(e) =>
+                onBasisChange(e.target.value as "per_kg" | "per_tonne" | "per_order")
+              }
               className="h-9 rounded-[8px] border border-[var(--hairline)] bg-[var(--surface-sunken)] px-2 text-[13px] text-[var(--ink)]"
             >
               <option value="per_kg">/ kg</option>
@@ -324,7 +326,13 @@ export function VerifyPage() {
         } else if (iv.mode === "range") {
           const lo = Number(iv.lo);
           const hi = Number(iv.hi);
-          if (!iv.lo.trim() || !iv.hi.trim() || !Number.isFinite(lo) || !Number.isFinite(hi) || lo > hi) {
+          if (
+            !iv.lo.trim() ||
+            !iv.hi.trim() ||
+            !Number.isFinite(lo) ||
+            !Number.isFinite(hi) ||
+            lo > hi
+          ) {
             return `Range for ${r.supplierName} ${label} must have min <= max.`;
           }
           if (!iv.provenanceRef.trim()) {
@@ -430,9 +438,7 @@ export function VerifyPage() {
   };
 
   const fieldCardClass = (key: FieldKey) =>
-    !confirmedMap[`${activeRow.quoteId}:${key}`]
-      ? "border-l-[3px] border-l-[var(--caution)]"
-      : "";
+    !confirmedMap[`${activeRow.quoteId}:${key}`] ? "border-l-[3px] border-l-[var(--caution)]" : "";
 
   return (
     <div className="space-y-6 pb-20">

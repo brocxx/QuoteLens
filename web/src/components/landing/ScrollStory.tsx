@@ -38,7 +38,7 @@ const SCENES = [
     id: 4,
     tag: "SCENE 05 · STABLE",
     title: "Reply arrives, decision locks",
-    body: "B replies \"freight 12\". B collapses to ₹68/kg (dominated by C). Worst-case overpayment drops ₹1.00 → ₹0.00.",
+    body: 'B replies "freight 12". B collapses to ₹68/kg (dominated by C). Worst-case overpayment drops ₹1.00 → ₹0.00.',
   },
 ] as const;
 

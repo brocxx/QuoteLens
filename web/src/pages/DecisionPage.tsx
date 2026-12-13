@@ -1,11 +1,4 @@
-import {
-  AlertTriangle,
-  CheckCircle2,
-  FileSearch,
-  Printer,
-  Scale,
-  ShieldAlert,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileSearch, Printer, Scale, ShieldAlert } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { analyze, ApiClientError } from "../api/client";
@@ -84,7 +77,7 @@ export function DecisionPage() {
   const activeResult = simResult ?? record.analyzeResult;
   const pick = activeResult.interim_pick;
   const pickCost = pick
-    ? activeResult.costs.find((c) => c.quote_id === pick.quote_id)?.cost ?? null
+    ? (activeResult.costs.find((c) => c.quote_id === pick.quote_id)?.cost ?? null)
     : null;
   const excludedQuotes = activeResult.costs.filter((c) => c.status === "excluded");
   const incompatibleItems = activeResult.comparability.filter((c) => c.status === "incompatible");
@@ -300,10 +293,7 @@ export function DecisionPage() {
 
           {/* Right 4 cols: sticky OneQuestionCard */}
           <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-            <OneQuestionCard
-              result={activeResult}
-              onDraftMessage={() => setDraftOpen(true)}
-            />
+            <OneQuestionCard result={activeResult} onDraftMessage={() => setDraftOpen(true)} />
           </div>
         </div>
       )}
@@ -420,9 +410,7 @@ export function DecisionPage() {
 
         {activeTab === "audit" && (
           <Card className="space-y-4">
-            <h2 className="text-[18px] font-semibold text-[var(--ink)]">
-              How this was calculated
-            </h2>
+            <h2 className="text-[18px] font-semibold text-[var(--ink)]">How this was calculated</h2>
             <ol className="space-y-4 list-none p-0 m-0">
               {activeResult.audit.map((entry, idx) => (
                 <li key={`${entry.step}-${idx}`} className="flex gap-3">

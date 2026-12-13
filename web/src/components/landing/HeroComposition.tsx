@@ -46,7 +46,9 @@ export function HeroComposition() {
             <span className="font-semibold text-[var(--ink)]">Supplier A</span>
             <span className="tabular-nums text-[10px] text-[var(--muted)]">10:14</span>
           </div>
-          <p className="text-[var(--muted)] m-0">&ldquo;PP granules 60/kg, transport 6/kg extra&rdquo;</p>
+          <p className="text-[var(--muted)] m-0">
+            &ldquo;PP granules 60/kg, transport 6/kg extra&rdquo;
+          </p>
         </div>
 
         <div className="rounded-[14px] rounded-br-[4px] bg-[var(--surface)] border border-[var(--caution)]/45 shadow-[var(--shadow-md)] px-3.5 py-2.5 text-[12px] leading-[17px]">
@@ -57,7 +59,9 @@ export function HeroComposition() {
               Freight unknown
             </span>
           </div>
-          <p className="text-[var(--ink)] m-0">&ldquo;PP dana 56 rs kg. freight actual alag se&rdquo;</p>
+          <p className="text-[var(--ink)] m-0">
+            &ldquo;PP dana 56 rs kg. freight actual alag se&rdquo;
+          </p>
         </div>
 
         <div className="rounded-[14px] rounded-br-[4px] bg-[var(--surface)] border border-[var(--hairline-strong)] shadow-[var(--shadow-sm)] px-3.5 py-2.5 text-[12px] leading-[17px]">
@@ -65,7 +69,9 @@ export function HeroComposition() {
             <span className="font-semibold text-[var(--ink)]">Supplier C</span>
             <span className="tabular-nums text-[10px] text-[var(--muted)]">10:21</span>
           </div>
-          <p className="text-[var(--muted)] m-0">&ldquo;Rate 63/kg. Freight 2/kg to your gate&rdquo;</p>
+          <p className="text-[var(--muted)] m-0">
+            &ldquo;Rate 63/kg. Freight 2/kg to your gate&rdquo;
+          </p>
         </div>
       </motion.div>
 
@@ -111,9 +117,7 @@ export function HeroComposition() {
 
           {/* Row A: exact 66, dominated */}
           <div className="grid grid-cols-[100px_1fr_64px] items-center gap-2.5">
-            <span className="text-[12px] font-medium text-[var(--muted)] truncate">
-              Supplier A
-            </span>
+            <span className="text-[12px] font-medium text-[var(--muted)] truncate">Supplier A</span>
             <div className="relative h-6 flex items-center">
               <div
                 style={{ left: `${toPct(66)}%` }}

@@ -55,10 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
       {/* Subtle instrument background texture */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 paper-grain"
-      />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 paper-grain" />
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 h-[520px] z-0 measurement-grid"
@@ -143,7 +140,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden flex justify-end" role="dialog" aria-modal="true" aria-label="Mobile menu">
+          <div
+            className="fixed inset-0 z-50 md:hidden flex justify-end"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile menu"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

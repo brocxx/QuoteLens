@@ -37,7 +37,9 @@ test("owner compares quotes, asks one question and reaches a stable decision", a
         .click();
       await page.getByLabel("Supplier B freight minimum").fill("8");
       await page.getByLabel("Supplier B freight maximum").fill("14");
-      await page.getByLabel("Supplier B freight provenance reference").fill("Transporter rate card");
+      await page
+        .getByLabel("Supplier B freight provenance reference")
+        .fill("Transporter rate card");
     }
 
     const confirmButtons = page.getByRole("button", { name: "Needs review · Confirm" });
@@ -76,7 +78,9 @@ test("owner compares quotes, asks one question and reaches a stable decision", a
   await expect(page.getByText(/Parsed freight:/)).toBeVisible();
   await page.getByRole("button", { name: "Confirm and recalculate" }).click();
 
-  await expect(page.getByRole("heading", { name: /Decision is stable: Supplier C/i })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Decision is stable: Supplier C/i }),
+  ).toBeVisible();
   await expect(page.getByRole("heading", { name: /Confirmed pick: Supplier C/ })).toBeVisible();
 
   expect(consoleErrors).toEqual([]);

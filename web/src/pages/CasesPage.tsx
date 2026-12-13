@@ -76,7 +76,15 @@ function EmptyCasesIllustration() {
       aria-hidden="true"
       className="mx-auto text-[var(--muted)]"
     >
-      <rect x="8" y="10" width="80" height="36" rx="10" stroke="currentColor" strokeOpacity="0.25" />
+      <rect
+        x="8"
+        y="10"
+        width="80"
+        height="36"
+        rx="10"
+        stroke="currentColor"
+        strokeOpacity="0.25"
+      />
       <rect x="20" y="20" width="26" height="4" rx="2" fill="currentColor" fillOpacity="0.3" />
       <rect x="34" y="30" width="38" height="4" rx="2" fill="var(--accent)" fillOpacity="0.5" />
       <circle cx="53" cy="32" r="3" fill="var(--accent)" />
@@ -140,9 +148,7 @@ export function CasesPage() {
         <Card padding="lg" className="text-center space-y-5">
           <EmptyCasesIllustration />
           <div className="space-y-1.5">
-            <p className="text-[19px] font-semibold text-[var(--ink)]">
-              No saved comparisons yet
-            </p>
+            <p className="text-[19px] font-semibold text-[var(--ink)]">No saved comparisons yet</p>
             <p className="text-[14px] text-[var(--muted)] max-w-md mx-auto">
               Paste supplier WhatsApp messages or load the 3-supplier worked example to explore how
               QuoteLens ranks unknowns.
