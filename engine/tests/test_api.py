@@ -121,3 +121,23 @@ def test_demo_cli(capsys: Any) -> None:
     out = capsys.readouterr().out
     assert "Supplier C" in out
     assert "Rs 9/kg" in out
+
+
+def test_analyze_golden_v1_full_equality() -> None:
+    """Merge checklist: POST /api/analyze with request v1 equals analyze.result.v1.json exactly."""
+    req_data = json.loads((FIXTURES_DIR / "analyze.request.v1.json").read_text(encoding="utf-8"))
+    expected = json.loads((FIXTURES_DIR / "analyze.result.v1.json").read_text(encoding="utf-8"))
+    resp = client.post("/api/analyze", json=req_data)
+    assert resp.status_code == 200
+    assert resp.json() == expected
+
+
+def test_analyze_golden_v2_equal_except_audit_wording() -> None:
+    """Contract 5.4 fixes v2's facts, not its prose; the two frozen fixtures word audit steps differently."""
+    req_data = json.loads((FIXTURES_DIR / "analyze.request.v2.json").read_text(encoding="utf-8"))
+    expected = json.loads((FIXTURES_DIR / "analyze.result.v2.json").read_text(encoding="utf-8"))
+    resp = client.post("/api/analyze", json=req_data)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert [a["step"] for a in body.pop("audit")] == [a["step"] for a in expected.pop("audit")]
+    assert body == expected

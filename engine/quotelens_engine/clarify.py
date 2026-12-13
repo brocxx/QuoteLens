@@ -266,6 +266,9 @@ def rank_clarifications(
     candidates = [c for c in costs if c.status == "candidate" and c.cost is not None]
 
     raw_items: list[tuple[tuple[Decimal, Decimal, str, int], Clarification]] = []
+    uncertain_count = 0  # relevant non-exact intervals among candidates, for the audit wording
+    # (quote_id, field) -> (rival target cost, candidate cost lo, candidate cost hi), for the audit
+    threshold_context: dict[tuple[str, str], tuple[Decimal, Decimal, Decimal]] = {}
 
     for c in candidates:
         q = quote_by_id[c.quote_id]
@@ -287,6 +290,7 @@ def rank_clarifications(
 
             if hi - lo <= 0:
                 continue
+            uncertain_count += 1
 
             # Evaluate fixing u = lo and u = hi
             endpoint_regrets: list[Decimal] = []
@@ -344,6 +348,9 @@ def rank_clarifications(
                     norm, q, field, lo, hi, target_cost, req.basis, req.owner
                 )
 
+            if target_cost is not None and c.cost is not None:
+                threshold_context[(c.quote_id, field)] = (target_cost, c.cost.lo, c.cost.hi)
+
             flip_note = _format_flip_note(
                 quote=c,
                 field=field,
@@ -382,15 +389,44 @@ def rank_clarifications(
         audit_detail = "No uncertain intervals remain that can change the pick or reduce regret."
     else:
         top = clarifications[0]
-        thresh_txt = f" Flip threshold: {_fmt(top.flip_threshold)}." if top.flip_threshold is not None else ""
+        interval_txt = (
+            f"{top.quote_id} {top.field} "
+            f"[{_fmt(top.current_interval.lo)},{_fmt(top.current_interval.hi)}]"
+        )
+        lead = (
+            f"Only {interval_txt} is uncertain."
+            if uncertain_count == 1
+            else f"Top clarification: {interval_txt}."
+        )
         audit_detail = (
-            f"Top clarification: {top.quote_id} {top.field} "
-            f"[{_fmt(top.current_interval.lo)},{_fmt(top.current_interval.hi)}]. "
-            f"Resolving it drops worst-case regret from {_fmt(interim_pick.max_regret)} "
-            f"to {_fmt(top.residual_regret_if_resolved)}.{thresh_txt}"
+            f"{lead} Resolving it drops worst-case regret from {_fmt(interim_pick.max_regret)} "
+            f"to {_fmt(top.residual_regret_if_resolved)}."
+            f"{_threshold_audit(top, threshold_context.get((top.quote_id, top.field)))}"
         )
 
     return ClarificationResult(clarifications=clarifications, audit_detail=audit_detail)
+
+
+def _threshold_audit(
+    top: Clarification, context: tuple[Decimal, Decimal, Decimal] | None
+) -> str:
+    """Audit text for the flip threshold.
+
+    When the quote's cost moves one-for-one with the field (cost = base + x at both ends of the
+    interval, e.g. per-kg freight on a net-cost basis), show the equation the threshold solves:
+    "56 + x = 65, x = 9". Otherwise state the threshold alone.
+    """
+    if top.flip_threshold is None:
+        return ""
+    thr = top.flip_threshold
+    if context is not None:
+        target, cost_lo, cost_hi = context
+        base = target - thr
+        lo, hi = top.current_interval.lo, top.current_interval.hi
+        tol = Decimal("0.0001")
+        if abs(cost_lo - (base + lo)) <= tol and abs(cost_hi - (base + hi)) <= tol:
+            return f" Flip threshold: {_fmt(base)} + x = {_fmt(target)}, x = {_fmt(thr)}."
+    return f" Flip threshold: {_fmt(thr)}."
 
 
 def _widen_interval(
