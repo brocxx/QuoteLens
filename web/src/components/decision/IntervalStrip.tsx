@@ -11,6 +11,13 @@ type IntervalStripProps = {
   onSelectProvenance?: (prov: Provenance, fieldLabel: string) => void;
 };
 
+function niceStep(raw: number): number {
+  const magnitude = 10 ** Math.floor(Math.log10(Math.max(raw, 1e-9)));
+  const normalised = raw / magnitude;
+  const factor = normalised <= 1 ? 1 : normalised <= 2 ? 2 : normalised <= 5 ? 5 : 10;
+  return factor * magnitude;
+}
+
 export const IntervalStrip = memo(function IntervalStrip({
   result,
   onSelectProvenance,
@@ -24,16 +31,21 @@ export const IntervalStrip = memo(function IntervalStrip({
   const maxVal = allVals.length > 0 ? Math.max(...allVals) : 100;
   const rawSpan = Math.max(1, maxVal - minVal);
   const pad = Math.max(1, rawSpan * 0.15);
-  const axisMin = Math.max(0, Math.floor(minVal - pad));
-  const axisMax = Math.ceil(maxVal + pad);
-  const axisSpan = Math.max(1, axisMax - axisMin);
+  // Round axis ends to a "nice" step (1, 2, 5 x 10^k) so tick labels read ₹64, ₹66... not ₹65.3.
+  const step = niceStep((maxVal + pad - Math.max(0, minVal - pad)) / 4);
+  const axisMin = Math.max(0, Math.floor((minVal - pad) / step) * step);
+  const axisMax = Math.ceil((maxVal + pad) / step) * step;
+  const axisSpan = Math.max(step, axisMax - axisMin);
 
   const toPct = (val: number) => ((val - axisMin) / axisSpan) * 100;
 
   const pickId = result.interim_pick?.quote_id ?? null;
   const pickCost = result.costs.find((c) => c.quote_id === pickId)?.cost ?? null;
 
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round((axisMin + axisSpan * t) * 10) / 10);
+  const ticks: number[] = [];
+  for (let v = axisMin; v <= axisMax + step / 2; v += step) {
+    ticks.push(Math.round(v * 100) / 100);
+  }
 
   return (
     <Card elevated className="space-y-5">
@@ -57,10 +69,12 @@ export const IntervalStrip = memo(function IntervalStrip({
         {pickCost && (
           <div
             aria-hidden="true"
-            style={{ left: `${toPct(pickCost.hi)}%` }}
+            // Track column = grid [170px 1fr 120px] with 12px gaps: it starts at 182px and ends 132px
+            // before the right edge. Position within the track so the line meets the pick's worst case.
+            style={{ left: `calc(182px + (100% - 314px) * ${toPct(pickCost.hi) / 100})` }}
             className="hidden sm:block absolute top-0 bottom-6 border-l border-dashed border-[var(--accent)]/60 z-10 pointer-events-none"
           >
-            <span className="absolute -top-1 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent)] text-[11px] font-medium tabular-nums whitespace-nowrap">
+            <span className="absolute -top-1 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent-text)] text-[11px] font-medium tabular-nums whitespace-nowrap">
               {pickId}: ₹{pickCost.hi}
             </span>
           </div>
@@ -214,7 +228,7 @@ export const IntervalStrip = memo(function IntervalStrip({
                           }
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--hairline)] text-[11px] text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
                         >
-                          <FileSearch className="h-3 w-3 text-[var(--accent)]" />
+                          <FileSearch className="h-3 w-3 text-[var(--accent-text)]" />
                           {inp.field}: {inp.provenance.ref}
                         </button>
                       ))}

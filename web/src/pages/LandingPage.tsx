@@ -54,18 +54,22 @@ function MiniIntervalDemo() {
         {/* Vertical marker at C = 65 */}
         <div
           aria-hidden="true"
-          style={{ left: `${toPct(65)}%` }}
+          // Track column = grid [190px 1fr 90px] with 12px gaps: it starts at 202px and ends 102px
+          // before the right edge, so position the marker within the track, not the whole card.
+          style={{ left: `calc(202px + (100% - 304px) * ${toPct(65) / 100})` }}
           className="hidden sm:block absolute top-0 bottom-6 border-l border-dashed border-[var(--accent)]/60 z-10 pointer-events-none"
         >
-          <span className="absolute -top-1 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent)] text-[11px] font-medium tabular-nums whitespace-nowrap">
+          <span className="absolute -top-1 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent-text)] text-[11px] font-medium tabular-nums whitespace-nowrap">
             Pick C: ₹65
           </span>
         </div>
 
         {/* Supplier A: exact 66 */}
-        <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr_90px] items-center gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr_90px] items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[14px] font-medium text-[var(--ink)]">Supplier A</span>
+            <span className="text-[14px] font-medium text-[var(--ink)] whitespace-nowrap">
+              Supplier A
+            </span>
             <Chip tone="neutral">Dominated</Chip>
           </div>
           <div className="relative h-7 rounded-full bg-[var(--surface-2)] border border-[var(--hairline)]">
@@ -79,9 +83,11 @@ function MiniIntervalDemo() {
         </div>
 
         {/* Supplier B: [64, 70] -> [68, 68] */}
-        <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr_90px] items-center gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr_90px] items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[14px] font-medium text-[var(--ink)]">Supplier B</span>
+            <span className="text-[14px] font-medium text-[var(--ink)] whitespace-nowrap">
+              Supplier B
+            </span>
             <Chip tone={phase === "initial" ? "caution" : "neutral"}>
               {phase === "initial" ? "Ask freight" : "Dominated"}
             </Chip>
@@ -109,9 +115,11 @@ function MiniIntervalDemo() {
         </div>
 
         {/* Supplier C: exact 65 */}
-        <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr_90px] items-center gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr_90px] items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[14px] font-medium text-[var(--ink)]">Supplier C</span>
+            <span className="text-[14px] font-medium text-[var(--ink)] whitespace-nowrap">
+              Supplier C
+            </span>
             <Chip tone="accent">Pick</Chip>
           </div>
           <div className="relative h-7 rounded-full bg-[var(--surface-2)] border border-[var(--hairline)]">
@@ -121,12 +129,12 @@ function MiniIntervalDemo() {
               title="Supplier C: ₹65/kg"
             />
           </div>
-          <span className="text-[13px] text-[var(--accent)] font-semibold tabular-nums sm:text-right">
+          <span className="text-[13px] text-[var(--accent-text)] font-semibold tabular-nums sm:text-right">
             ₹65.00
           </span>
         </div>
 
-        <div className="flex justify-between text-[11px] text-[var(--muted)] tabular-nums pt-1 px-1 sm:pl-[162px] sm:pr-[102px]">
+        <div className="flex justify-between text-[11px] text-[var(--muted)] tabular-nums pt-1 px-1 sm:pl-[202px] sm:pr-[102px]">
           <span>₹62</span>
           <span>₹64</span>
           <span>₹66</span>
@@ -144,7 +152,7 @@ function StepIllustration({ kind }: { kind: "read" | "bound" | "ask" }) {
     return (
       <svg
         viewBox="0 0 64 40"
-        className="h-10 w-16 text-[var(--accent)]"
+        className="h-10 w-16 text-[var(--accent-text)]"
         fill="none"
         aria-hidden="true"
       >
@@ -189,7 +197,7 @@ function StepIllustration({ kind }: { kind: "read" | "bound" | "ask" }) {
     return (
       <svg
         viewBox="0 0 64 40"
-        className="h-10 w-16 text-[var(--accent)]"
+        className="h-10 w-16 text-[var(--accent-text)]"
         fill="none"
         aria-hidden="true"
       >
@@ -221,7 +229,7 @@ function StepIllustration({ kind }: { kind: "read" | "bound" | "ask" }) {
   return (
     <svg
       viewBox="0 0 64 40"
-      className="h-10 w-16 text-[var(--accent)]"
+      className="h-10 w-16 text-[var(--accent-text)]"
       fill="none"
       aria-hidden="true"
     >

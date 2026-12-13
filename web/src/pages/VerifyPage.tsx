@@ -421,7 +421,7 @@ export function VerifyPage() {
         <Card padding="sm" className="border-[var(--caution)]/35 bg-[var(--caution)]/6">
           <div className="flex items-start gap-2 px-1">
             <AlertCircle
-              className="h-4 w-4 text-[var(--caution)] shrink-0 mt-0.5"
+              className="h-4 w-4 text-[var(--caution-text)] shrink-0 mt-0.5"
               aria-hidden="true"
             />
             <div className="space-y-1">
@@ -441,7 +441,7 @@ export function VerifyPage() {
       {materialMismatch && (
         <p
           role="status"
-          className="flex items-start gap-2 text-[13px] leading-[19px] text-[var(--caution)]"
+          className="flex items-start gap-2 text-[13px] leading-[19px] text-[var(--caution-text)]"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           Material names differ between suppliers. Quotes are compared only when the material
@@ -451,8 +451,8 @@ export function VerifyPage() {
       )}
 
       <Card padding="sm" className="overflow-x-auto">
-        <table className="w-full min-w-[1040px] text-left border-collapse">
-          <thead>
+        <table className="w-full md:min-w-[1040px] text-left border-collapse max-md:block">
+          <thead className="max-md:hidden">
             <tr className="border-b border-[var(--hairline)] text-[12px] font-medium text-[var(--muted)] uppercase tracking-wider">
               <th className="py-3 px-3">Supplier</th>
               <th className="py-3 px-3">Material &amp; Grade</th>
@@ -463,7 +463,7 @@ export function VerifyPage() {
               <th className="py-3 px-3">Payment Days</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--hairline)] align-top">
+          <tbody className="divide-y divide-[var(--hairline)] align-top max-md:block max-md:divide-y-0 max-md:space-y-4">
             {rows.map((row) => {
               const orig = quotes.find((q) => q.quote_id === row.quoteId)!;
               const cellMeta = (key: FieldKey, label: string, fieldObj: Field<unknown>) => {
@@ -478,7 +478,7 @@ export function VerifyPage() {
                           onClick={() => setSourceModal({ ref: fieldObj.source!, label })}
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--hairline)] text-[11px] text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
                         >
-                          <FileSearch className="h-3 w-3 text-[var(--accent)]" />
+                          <FileSearch className="h-3 w-3 text-[var(--accent-text)]" />
                           {fieldObj.source.source_id}
                         </button>
                       )}
@@ -486,12 +486,12 @@ export function VerifyPage() {
                         <button
                           type="button"
                           onClick={() => markConfirmed(row.quoteId, key)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--caution)]/15 border border-[var(--caution)]/30 text-[11px] font-medium text-[var(--caution)] hover:bg-[var(--caution)]/25 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--caution)]/15 border border-[var(--caution)]/30 text-[11px] font-medium text-[var(--caution-text)] hover:bg-[var(--caution)]/25 cursor-pointer"
                         >
                           Needs review · Confirm
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-0.5 text-[11px] text-[var(--positive)]">
+                        <span className="inline-flex items-center gap-0.5 text-[11px] text-[var(--positive-text)]">
                           <Check className="h-3 w-3" /> Verified
                         </span>
                       )}
@@ -501,8 +501,14 @@ export function VerifyPage() {
               };
 
               return (
-                <tr key={row.quoteId} className="hover:bg-[var(--surface-2)]/40">
-                  <td className="py-4 px-3 w-44">
+                <tr
+                  key={row.quoteId}
+                  className="hover:bg-[var(--surface-2)]/40 max-md:block max-md:rounded-[12px] max-md:border max-md:border-[var(--hairline)] max-md:p-3"
+                >
+                  <td className="max-md:block max-md:w-full max-md:px-0 max-md:py-2 py-4 px-3 w-44">
+                    <span className="md:hidden block text-[11px] font-medium uppercase tracking-wider text-[var(--muted)] mb-1">
+                      Supplier
+                    </span>
                     <input
                       type="text"
                       aria-label={`Supplier name for ${row.quoteId}`}
@@ -516,7 +522,10 @@ export function VerifyPage() {
                     {cellMeta("supplier_name", "Supplier", orig.supplier_name)}
                   </td>
 
-                  <td className="py-4 px-3 w-52 space-y-2">
+                  <td className="max-md:block max-md:w-full max-md:px-0 max-md:py-2 py-4 px-3 w-52 space-y-2">
+                    <span className="md:hidden block text-[11px] font-medium uppercase tracking-wider text-[var(--muted)] mb-1">
+                      Material &amp; grade
+                    </span>
                     <div>
                       <input
                         type="text"
@@ -543,7 +552,7 @@ export function VerifyPage() {
                         className="w-full h-8 rounded-[8px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 text-[13px] text-[var(--ink)]"
                       />
                       {!row.grade.trim() && (
-                        <p className="text-[11px] text-[var(--caution)] mt-0.5">
+                        <p className="text-[11px] text-[var(--caution-text)] mt-0.5">
                           Grade is required for comparability.
                         </p>
                       )}
@@ -551,7 +560,10 @@ export function VerifyPage() {
                     </div>
                   </td>
 
-                  <td className="py-4 px-3 w-40">
+                  <td className="max-md:block max-md:w-full max-md:px-0 max-md:py-2 py-4 px-3 w-40">
+                    <span className="md:hidden block text-[11px] font-medium uppercase tracking-wider text-[var(--muted)] mb-1">
+                      Spec
+                    </span>
                     <input
                       type="text"
                       aria-label={`Spec for ${row.quoteId}`}
@@ -566,7 +578,10 @@ export function VerifyPage() {
                     {cellMeta("spec", "Spec", orig.spec)}
                   </td>
 
-                  <td className="py-4 px-3 w-44">
+                  <td className="max-md:block max-md:w-full max-md:px-0 max-md:py-2 py-4 px-3 w-44">
+                    <span className="md:hidden block text-[11px] font-medium uppercase tracking-wider text-[var(--muted)] mb-1">
+                      Price &amp; unit
+                    </span>
                     <div className="flex items-center gap-1.5">
                       <input
                         type="number"
@@ -612,7 +627,10 @@ export function VerifyPage() {
                     {cellMeta("price", "Price", orig.price)}
                   </td>
 
-                  <td className="py-4 px-3 w-64">
+                  <td className="max-md:block max-md:w-full max-md:px-0 max-md:py-2 py-4 px-3 w-64">
+                    <span className="md:hidden block text-[11px] font-medium uppercase tracking-wider text-[var(--muted)] mb-1">
+                      Freight
+                    </span>
                     <IntervalCellEditor
                       label={`${row.supplierName} freight`}
                       value={row.freight}
@@ -630,7 +648,10 @@ export function VerifyPage() {
                     {cellMeta("freight", "Freight", orig.freight)}
                   </td>
 
-                  <td className="py-4 px-3 w-52">
+                  <td className="max-md:block max-md:w-full max-md:px-0 max-md:py-2 py-4 px-3 w-52">
+                    <span className="md:hidden block text-[11px] font-medium uppercase tracking-wider text-[var(--muted)] mb-1">
+                      GST %
+                    </span>
                     <IntervalCellEditor
                       label={`${row.supplierName} GST`}
                       value={row.gstRatePct}
@@ -642,7 +663,10 @@ export function VerifyPage() {
                     {cellMeta("gst_rate_pct", "GST %", orig.gst_rate_pct)}
                   </td>
 
-                  <td className="py-4 px-3 w-52">
+                  <td className="max-md:block max-md:w-full max-md:px-0 max-md:py-2 py-4 px-3 w-52">
+                    <span className="md:hidden block text-[11px] font-medium uppercase tracking-wider text-[var(--muted)] mb-1">
+                      Payment days
+                    </span>
                     <IntervalCellEditor
                       label={`${row.supplierName} payment days`}
                       value={row.paymentDays}
@@ -663,7 +687,7 @@ export function VerifyPage() {
       {(validationError || submitError) && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[14px] text-[var(--danger)]"
+          className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[14px] text-[var(--danger-text)]"
         >
           <span className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
