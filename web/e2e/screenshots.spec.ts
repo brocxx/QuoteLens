@@ -57,7 +57,7 @@ for (const w of WIDTHS) {
     await shot(page, `${w.name}-07-cases`);
 
     if (w.name === "1440") {
-      await page.goto("/styleguide");
+      await page.goto("/dev/styleguide");
       await shot(page, `${w.name}-08-styleguide`);
       await page.getByRole("button", { name: /Switch to dark mode/ }).click();
       await page.goto("/");

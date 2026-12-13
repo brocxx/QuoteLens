@@ -5,92 +5,134 @@ import type { AnalyzeResult, Provenance } from "../../api/types";
 import { formatINRPerKg, formatRangePerKg } from "../../utils/formatters";
 import { Card } from "../ui/Card";
 import { Chip } from "../ui/Chip";
+import { Segmented } from "../ui/Segmented";
 
 type IntervalStripProps = {
   result: AnalyzeResult;
   onSelectProvenance?: (prov: Provenance, fieldLabel: string) => void;
 };
 
-function niceStep(raw: number): number {
-  const magnitude = 10 ** Math.floor(Math.log10(Math.max(raw, 1e-9)));
-  const normalised = raw / magnitude;
-  const factor = normalised <= 1 ? 1 : normalised <= 2 ? 2 : normalised <= 5 ? 5 : 10;
-  return factor * magnitude;
-}
-
 export const IntervalStrip = memo(function IntervalStrip({
   result,
   onSelectProvenance,
 }: IntervalStripProps) {
   const prefersReduced = useReducedMotion();
+  const [viewMode, setViewMode] = useState<"delivered" | "sticker">("delivered");
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const boundedCosts = result.costs.filter((c) => c.cost !== null);
-  const allVals = boundedCosts.flatMap((c) => (c.cost ? [c.cost.lo, c.cost.hi] : []));
+  const getStickerRange = (quoteId: string) => {
+    const costItem = result.costs.find((c) => c.quote_id === quoteId);
+    const priceInput = costItem?.inputs_used.find((u) => u.field === "price");
+    return priceInput ? { lo: priceInput.lo, hi: priceInput.hi } : null;
+  };
+
+  const allRanges = result.costs
+    .map((c) => (viewMode === "delivered" ? c.cost : getStickerRange(c.quote_id)))
+    .filter((r): r is { lo: number; hi: number } => r !== null);
+
+  const allVals = allRanges.flatMap((r) => [r.lo, r.hi]);
   const minVal = allVals.length > 0 ? Math.min(...allVals) : 0;
   const maxVal = allVals.length > 0 ? Math.max(...allVals) : 100;
-  const rawSpan = Math.max(1, maxVal - minVal);
-  const pad = Math.max(1, rawSpan * 0.15);
-  // Round axis ends to a "nice" step (1, 2, 5 x 10^k) so tick labels read ₹64, ₹66... not ₹65.3.
-  const step = niceStep((maxVal + pad - Math.max(0, minVal - pad)) / 4);
-  const axisMin = Math.max(0, Math.floor((minVal - pad) / step) * step);
-  const axisMax = Math.ceil((maxVal + pad) / step) * step;
-  const axisSpan = Math.max(step, axisMax - axisMin);
+  const rawSpan = Math.max(2, maxVal - minVal);
+  const pad = Math.max(1, Math.ceil(rawSpan * 0.15));
+  const axisMin = Math.max(0, Math.floor(minVal - pad));
+  const axisMax = Math.ceil(maxVal + pad);
+  const axisSpan = Math.max(1, axisMax - axisMin);
 
   const toPct = (val: number) => ((val - axisMin) / axisSpan) * 100;
+
+  // Tick marks every ₹1 when span <= 24, else clean integer steps
+  const tickStep = axisSpan <= 20 ? 1 : axisSpan <= 50 ? 5 : Math.ceil(axisSpan / 8);
+  const ticks: number[] = [];
+  for (let t = axisMin; t <= axisMax; t += tickStep) {
+    ticks.push(t);
+  }
 
   const pickId = result.interim_pick?.quote_id ?? null;
   const pickCost = result.costs.find((c) => c.quote_id === pickId)?.cost ?? null;
 
-  const ticks: number[] = [];
-  for (let v = axisMin; v <= axisMax + step / 2; v += step) {
-    ticks.push(Math.round(v * 100) / 100);
-  }
+  // Cheapest sticker vs safest pick insight (straight from AnalyzeResult)
+  const stickerPairs = result.costs
+    .map((c) => ({ quote: c, sticker: getStickerRange(c.quote_id) }))
+    .filter((x) => x.sticker !== null);
+  const cheapestSticker =
+    stickerPairs.length > 0
+      ? stickerPairs.reduce((best, cur) =>
+          cur.sticker!.lo < best.sticker!.lo ? cur : best,
+        )
+      : null;
 
   return (
     <Card elevated className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] pb-4">
         <div>
-          <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
-            Delivered cost intervals (INR/kg)
-          </h2>
-          <p className="text-[13px] text-[var(--muted)]">
-            Hover or focus any supplier bar for component breakdown and source provenance.
+          <p className="micro-label">
+            {viewMode === "delivered" ? "LANDED COST INTERVALS · ₹/KG" : "STICKER PRICE ONLY · ₹/KG"}
           </p>
+          <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink)] mt-0.5">
+            {viewMode === "delivered"
+              ? "Delivered cost comparison"
+              : "Apparent ranking by sticker price"}
+          </h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[12px]">
-          <Chip tone="accent">Pick</Chip>
-          <Chip tone="neutral">Candidate</Chip>
-          <Chip tone="caution">Dominated</Chip>
-        </div>
+
+        <Segmented
+          ariaLabel="Sticker price vs delivered cost"
+          value={viewMode}
+          onChange={setViewMode}
+          options={[
+            { value: "sticker", label: "Sticker price" },
+            { value: "delivered", label: "Delivered cost" },
+          ]}
+        />
       </div>
 
-      <div className="relative pt-5 pb-2 space-y-4">
-        {pickCost && (
+      {/* Calibrated axis + vertical gridlines (no full-width grey tracks) */}
+      <div className="relative pt-6 pb-2 space-y-2">
+        {/* Vertical gridlines */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:block absolute inset-y-6 left-[188px] right-[124px] pointer-events-none"
+        >
+          {ticks.map((t) => (
+            <div
+              key={t}
+              style={{ left: `${toPct(t)}%` }}
+              className="absolute inset-y-0 border-l border-[var(--hairline)]"
+            />
+          ))}
+        </div>
+
+        {/* Pick worst-case marker */}
+        {viewMode === "delivered" && pickCost && (
           <div
             aria-hidden="true"
-            // Track column = grid [170px 1fr 120px] with 12px gaps: it starts at 182px and ends 132px
-            // before the right edge. Position within the track so the line meets the pick's worst case.
-            style={{ left: `calc(182px + (100% - 314px) * ${toPct(pickCost.hi) / 100})` }}
-            className="hidden sm:block absolute top-0 bottom-6 border-l border-dashed border-[var(--accent)]/60 z-10 pointer-events-none"
+            style={{ left: `calc(188px + (100% - 312px) * ${toPct(pickCost.hi) / 100})` }}
+            className="hidden sm:block absolute top-1 bottom-7 border-l border-dashed border-[var(--accent)] z-10 pointer-events-none"
           >
-            <span className="absolute -top-1 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent-text)] text-[11px] font-medium tabular-nums whitespace-nowrap">
+            <span className="absolute -top-1 -translate-x-1/2 px-2 py-0.5 rounded bg-[var(--accent)]/14 text-[var(--accent)] text-[11px] font-medium tabular-nums whitespace-nowrap">
               {pickId}: ₹{pickCost.hi}
             </span>
           </div>
         )}
 
         {result.costs.map((c) => {
-          const isPick = c.quote_id === pickId;
-          const isDominated = c.status === "dominated";
-          const isExcluded = c.status === "excluded";
-          const isExact = c.cost !== null && Math.abs(c.cost.hi - c.cost.lo) < 0.0001;
+          const stickerRange = getStickerRange(c.quote_id);
+          const activeRange = viewMode === "delivered" ? c.cost : stickerRange;
+          const isPick =
+            viewMode === "delivered"
+              ? c.quote_id === pickId
+              : cheapestSticker?.quote.quote_id === c.quote_id;
+          const isDominated = viewMode === "delivered" && c.status === "dominated";
+          const isExcluded = viewMode === "delivered" && c.status === "excluded";
+          const isExact =
+            activeRange !== null && Math.abs(activeRange.hi - activeRange.lo) < 0.0001;
           const isHovered = activeId === c.quote_id;
 
           return (
             <div
               key={c.quote_id}
-              className="relative grid grid-cols-1 sm:grid-cols-[170px_1fr_120px] items-center gap-3"
+              className="relative grid grid-cols-1 sm:grid-cols-[176px_1fr_112px] items-center gap-3 min-h-[56px] border-b border-[var(--hairline)]/60 last:border-b-0 py-1.5"
               onMouseEnter={() => setActiveId(c.quote_id)}
               onMouseLeave={() => setActiveId(null)}
             >
@@ -98,11 +140,17 @@ export const IntervalStrip = memo(function IntervalStrip({
                 <span className="text-[14px] font-medium text-[var(--ink)] truncate">
                   {c.supplier_name}
                 </span>
-                {isPick && <Chip tone="accent">Pick</Chip>}
-                {isDominated && c.dominated_by && (
-                  <Chip tone="neutral">Dom. by {c.dominated_by}</Chip>
+                {viewMode === "delivered" ? (
+                  <>
+                    {isPick && <Chip tone="accent">Pick</Chip>}
+                    {isDominated && c.dominated_by && (
+                      <Chip tone="neutral">Dom. by {c.dominated_by}</Chip>
+                    )}
+                    {isExcluded && <Chip tone="danger">Excluded</Chip>}
+                  </>
+                ) : (
+                  isPick && <Chip tone="positive">Cheapest</Chip>
                 )}
-                {isExcluded && <Chip tone="danger">Excluded</Chip>}
               </div>
 
               <button
@@ -110,39 +158,42 @@ export const IntervalStrip = memo(function IntervalStrip({
                 onFocus={() => setActiveId(c.quote_id)}
                 onBlur={() => setActiveId(null)}
                 aria-label={`${c.supplier_name}: ${
-                  c.cost ? formatRangePerKg(c.cost.lo, c.cost.hi) : "excluded"
+                  activeRange ? formatRangePerKg(activeRange.lo, activeRange.hi) : "excluded"
                 }`}
-                className={`relative h-8 rounded-full border text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-                  isExcluded
-                    ? "border-dashed border-[var(--danger)]/50 bg-[var(--surface-2)]/50"
-                    : "border-[var(--hairline)] bg-[var(--surface-2)]"
-                }`}
+                className="relative h-9 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[8px]"
               >
-                {c.cost && isExact && (
+                {activeRange && isExact && (
                   <motion.div
-                    initial={prefersReduced ? false : { scale: 0.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: isDominated ? 0.45 : 1 }}
+                    layout
+                    initial={prefersReduced ? false : { scale: 0.5, opacity: 0 }}
+                    animate={{
+                      left: `${toPct(activeRange.lo)}%`,
+                      scale: 1,
+                      opacity: isDominated ? 0.45 : 1,
+                    }}
                     transition={
                       prefersReduced
                         ? { duration: 0.15 }
                         : { type: "spring", stiffness: 260, damping: 28 }
                     }
-                    style={{ left: `${toPct(c.cost.lo)}%` }}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-4 w-4 rotate-45 rounded-[3px] ${
                       isPick
-                        ? "bg-[var(--accent)] shadow-[0_0_0_4px_rgba(0,113,227,0.20)]"
+                        ? viewMode === "sticker"
+                          ? "bg-[var(--positive)] shadow-[0_0_0_4px_rgba(21,128,61,0.18)]"
+                          : "bg-[var(--accent)] shadow-[0_0_0_4px_rgba(10,92,255,0.18)]"
                         : "bg-[var(--ink)]/70"
                     }`}
                   />
                 )}
 
-                {c.cost && !isExact && (
+                {activeRange && !isExact && (
                   <motion.div
-                    initial={prefersReduced ? false : { width: 0, opacity: 0 }}
+                    layout
+                    initial={prefersReduced ? false : { opacity: 0 }}
                     animate={{
-                      left: `${toPct(c.cost.lo)}%`,
-                      width: `${Math.max(2, toPct(c.cost.hi) - toPct(c.cost.lo))}%`,
-                      opacity: isDominated ? 0.4 : 1,
+                      left: `${toPct(activeRange.lo)}%`,
+                      width: `${Math.max(2.5, toPct(activeRange.hi) - toPct(activeRange.lo))}%`,
+                      opacity: isDominated ? 0.45 : 1,
                     }}
                     transition={
                       prefersReduced
@@ -151,35 +202,34 @@ export const IntervalStrip = memo(function IntervalStrip({
                     }
                     className={`absolute top-1.5 bottom-1.5 rounded-full border ${
                       isPick
-                        ? "bg-[var(--accent)]/25 border-[var(--accent)] shadow-[0_0_0_3px_rgba(0,113,227,0.14)]"
-                        : "bg-[var(--ink)]/15 border-[var(--ink)]/40"
+                        ? "border-[var(--accent)] shadow-[0_0_0_3px_rgba(10,92,255,0.14)]"
+                        : "border-[var(--caution)]"
                     }`}
-                    style={
-                      isDominated
-                        ? {
-                            backgroundImage:
-                              "repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(128,128,128,0.22) 4px, rgba(128,128,128,0.22) 8px)",
-                          }
-                        : undefined
-                    }
+                    style={{
+                      background: isDominated
+                        ? "repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(128,128,128,0.22) 4px, rgba(128,128,128,0.22) 8px)"
+                        : isPick
+                          ? "linear-gradient(90deg, rgba(10,92,255,0.18), rgba(10,92,255,0.34))"
+                          : "linear-gradient(90deg, rgba(180,83,9,0.16), rgba(180,83,9,0.34))",
+                    }}
                   />
                 )}
 
                 {isExcluded && (
-                  <span className="absolute inset-0 flex items-center px-3 text-[12px] text-[var(--muted)]">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-dashed border-[var(--danger)]/50 text-[12px] text-[var(--muted)]">
                     Excluded: {c.exclusion_reasons.join(", ")}
                   </span>
                 )}
               </button>
 
               <div className="text-[13px] font-medium tabular-nums sm:text-right text-[var(--ink)]">
-                {c.cost ? formatRangePerKg(c.cost.lo, c.cost.hi) : "—"}
+                {activeRange ? formatRangePerKg(activeRange.lo, activeRange.hi) : "—"}
               </div>
 
               {isHovered && c.cost && (
                 <div
                   role="tooltip"
-                  className="sm:col-span-3 z-20 rounded-[var(--radius-sm)] border border-[var(--hairline)] bg-[var(--surface)] shadow-[var(--shadow-md)] p-4 text-[13px] space-y-3"
+                  className="sm:col-span-3 z-20 rounded-[var(--radius-sm)] border border-[var(--hairline-strong)] bg-[var(--surface)] shadow-[var(--shadow-md)] p-4 text-[13px] space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold text-[var(--ink)]">
@@ -192,20 +242,20 @@ export const IntervalStrip = memo(function IntervalStrip({
 
                   {c.at_lo && c.at_hi && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
-                      <div className="rounded-[8px] bg-[var(--surface-2)] p-2.5 border border-[var(--hairline)] tabular-nums">
+                      <div className="rounded-[8px] bg-[var(--surface-sunken)] p-2.5 border border-[var(--hairline)] tabular-nums">
                         <p className="font-medium text-[var(--ink)] mb-1">
                           Best case ({formatINRPerKg(c.cost.lo)})
                         </p>
-                        <p className="text-[var(--muted)]">
+                        <p className="text-[var(--muted)] m-0">
                           Price ₹{c.at_lo.price} + Freight ₹{c.at_lo.freight} + Tax ₹
                           {c.at_lo.tax_effect} + Terms ₹{c.at_lo.terms_effect}
                         </p>
                       </div>
-                      <div className="rounded-[8px] bg-[var(--surface-2)] p-2.5 border border-[var(--hairline)] tabular-nums">
+                      <div className="rounded-[8px] bg-[var(--surface-sunken)] p-2.5 border border-[var(--hairline)] tabular-nums">
                         <p className="font-medium text-[var(--ink)] mb-1">
                           Worst case ({formatINRPerKg(c.cost.hi)})
                         </p>
-                        <p className="text-[var(--muted)]">
+                        <p className="text-[var(--muted)] m-0">
                           Price ₹{c.at_hi.price} + Freight ₹{c.at_hi.freight} + Tax ₹
                           {c.at_hi.tax_effect} + Terms ₹{c.at_hi.terms_effect}
                         </p>
@@ -226,9 +276,9 @@ export const IntervalStrip = memo(function IntervalStrip({
                               `${c.supplier_name} · ${inp.field}`,
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--hairline)] text-[11px] text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-sunken)] border border-[var(--hairline)] text-[11px] text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
                         >
-                          <FileSearch className="h-3 w-3 text-[var(--accent-text)]" />
+                          <FileSearch className="h-3 w-3 text-[var(--accent)]" />
                           {inp.field}: {inp.provenance.ref}
                         </button>
                       ))}
@@ -240,12 +290,34 @@ export const IntervalStrip = memo(function IntervalStrip({
           );
         })}
 
-        <div className="hidden sm:flex justify-between text-[11px] text-[var(--muted)] tabular-nums pt-1 pl-[182px] pr-[132px]">
-          {ticks.map((t) => (
-            <span key={t}>₹{t}</span>
-          ))}
+        {/* Axis tick labels */}
+        <div className="hidden sm:block relative h-5 ml-[188px] mr-[124px]">
+          {ticks
+            .filter((_, idx) => ticks.length <= 12 || idx % 2 === 0 || idx === ticks.length - 1)
+            .map((t) => (
+              <span
+                key={t}
+                style={{ left: `${toPct(t)}%` }}
+                className="absolute -translate-x-1/2 text-[11px] tabular-nums text-[var(--muted)]"
+              >
+                ₹{t}
+              </span>
+            ))}
         </div>
       </div>
+
+      {cheapestSticker &&
+        result.interim_pick &&
+        cheapestSticker.quote.quote_id !== result.interim_pick.quote_id &&
+        cheapestSticker.quote.max_regret !== null && (
+          <p className="text-[13px] text-[var(--muted)] border-t border-[var(--hairline)] pt-3 m-0">
+            Cheapest sticker ({cheapestSticker.quote.quote_id}) could cost up to{" "}
+            <strong className="text-[var(--ink)] tabular-nums">
+              {formatINRPerKg(cheapestSticker.quote.max_regret)}
+            </strong>{" "}
+            more than the safest pick ({result.interim_pick.quote_id}).
+          </p>
+        )}
     </Card>
   );
 });

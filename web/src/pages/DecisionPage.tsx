@@ -1,7 +1,7 @@
 import {
   AlertTriangle,
   CheckCircle2,
-  ClipboardList,
+  FileSearch,
   Printer,
   Scale,
   ShieldAlert,
@@ -11,7 +11,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { analyze, ApiClientError } from "../api/client";
 import type { AnalyzeRequest, AnalyzeResult, Provenance } from "../api/types";
 import { SourcePanel } from "../components/SourcePanel";
-import { AuditDrawer } from "../components/decision/AuditDrawer";
 import { DecisionTimeline } from "../components/decision/DecisionTimeline";
 import { ExplainPanel } from "../components/decision/ExplainPanel";
 import { IntervalStrip } from "../components/decision/IntervalStrip";
@@ -20,14 +19,18 @@ import { OneQuestionCard } from "../components/decision/OneQuestionCard";
 import { RegretBars } from "../components/decision/RegretBars";
 import { ReplyLoopPanel } from "../components/decision/ReplyLoopPanel";
 import { WhatIfScrubber } from "../components/decision/WhatIfScrubber";
+import { StepRail } from "../components/layout/StepRail";
 import { AnimatedNumber } from "../components/ui/AnimatedNumber";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Chip } from "../components/ui/Chip";
+import { Segmented } from "../components/ui/Segmented";
 import { Skeleton } from "../components/ui/Skeleton";
 import { useToast } from "../components/ui/Toast";
 import { useCases } from "../state/CaseContext";
-import { formatINRPerKg } from "../utils/formatters";
+import { formatINRPerKg, formatRangePerKg } from "../utils/formatters";
+
+type DetailTab = "why" | "suppliers" | "audit" | "history";
 
 function formatExclusionReason(code: string): string {
   switch (code) {
@@ -58,7 +61,7 @@ export function DecisionPage() {
 
   const [simResult, setSimResult] = useState<AnalyzeResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [auditOpen, setAuditOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<DetailTab>("why");
   const [draftOpen, setDraftOpen] = useState(false);
   const [replyOpen, setReplyOpen] = useState(false);
   const [provModal, setProvModal] = useState<{ prov: Provenance; label: string } | null>(null);
@@ -80,6 +83,9 @@ export function DecisionPage() {
 
   const activeResult = simResult ?? record.analyzeResult;
   const pick = activeResult.interim_pick;
+  const pickCost = pick
+    ? activeResult.costs.find((c) => c.quote_id === pick.quote_id)?.cost ?? null
+    : null;
   const excludedQuotes = activeResult.costs.filter((c) => c.status === "excluded");
   const incompatibleItems = activeResult.comparability.filter((c) => c.status === "incompatible");
 
@@ -98,6 +104,27 @@ export function DecisionPage() {
   const handleResetSim = () => {
     simReqCounter.current += 1;
     setSimResult(null);
+  };
+
+  const handleOverrideComparable = async (quoteId: string) => {
+    setLoading(true);
+    try {
+      const nextReq = structuredClone(record.analyzeRequest!);
+      const target = nextReq.quotes.find((q) => q.quote_id === quoteId);
+      if (target) target.comparability_override = "comparable";
+      const nextRes = await analyze(nextReq);
+      setSimResult(null);
+      updateCase(record.id, {
+        analyzeRequest: nextReq,
+        analyzeResult: nextRes,
+        status: nextRes.stable ? "stable" : "waiting_for_reply",
+      });
+      showToast(`Quote ${quoteId} marked comparable and recalculated.`, "success");
+    } catch (err) {
+      showToast(err instanceof ApiClientError ? err.message : "Could not recalculate.", "error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleConfirmReplyUpdate = async (upd: {
@@ -153,112 +180,96 @@ export function DecisionPage() {
     );
   };
 
-  const handleOverrideComparable = async (quoteId: string) => {
-    setLoading(true);
-    try {
-      const nextReq = structuredClone(record.analyzeRequest!);
-      const target = nextReq.quotes.find((q) => q.quote_id === quoteId);
-      if (target) {
-        target.comparability_override = "comparable";
-      }
-      const nextRes = await analyze(nextReq);
-      setSimResult(null);
-      updateCase(record.id, {
-        analyzeRequest: nextReq,
-        analyzeResult: nextRes,
-        status: nextRes.stable ? "stable" : "waiting_for_reply",
-      });
-      showToast(`Quote ${quoteId} marked comparable and recalculated.`, "success");
-    } catch (err) {
-      showToast(err instanceof ApiClientError ? err.message : "Could not recalculate.", "error");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="space-y-8" aria-live="polite">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--hairline)] pb-6">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Chip tone={activeResult.stable ? "positive" : "accent"}>
-              {activeResult.stable ? "Stable decision" : "Interim pick"}
-            </Chip>
-            {activeResult.sensitivity.fragile ? (
-              <Chip tone="caution" icon={<AlertTriangle className="h-3 w-3" />}>
-                Fragile pick (flips at {activeResult.sensitivity.widen_pct}% widening)
-              </Chip>
-            ) : (
-              <Chip tone="positive" icon={<CheckCircle2 className="h-3 w-3" />}>
-                Pick holds if bounds are {activeResult.sensitivity.widen_pct}% wider
-              </Chip>
+      <StepRail current={draftOpen || replyOpen ? 4 : 3} />
+
+      {/* Full-width sunken summary band */}
+      <Card variant="sunken" padding="lg">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-5 space-y-1">
+            <p className="micro-label">
+              {activeResult.stable ? "CONFIRMED PICK" : "INTERIM PICK"} ·{" "}
+              {activeResult.basis.replace("_", " ").toUpperCase()}
+            </p>
+            <h1 className="text-[28px] sm:text-[34px] leading-[38px] font-semibold tracking-[-0.03em] text-[var(--ink)]">
+              {pick ? (
+                <>
+                  {activeResult.stable ? "Confirmed pick: " : "Interim pick: "}
+                  <span className="text-[var(--accent)]">{pick.supplier_name}</span>
+                </>
+              ) : (
+                "No comparable bounded pick"
+              )}
+            </h1>
+            {pickCost && (
+              <p className="text-[22px] font-semibold tabular-nums text-[var(--ink)] m-0">
+                <AnimatedNumber value={pickCost.hi} format={formatINRPerKg} />{" "}
+                <span className="text-[13px] font-normal text-[var(--muted)]">delivered</span>
+              </p>
             )}
           </div>
 
-          <h1 className="text-[28px] sm:text-[36px] leading-[42px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+          <div className="md:col-span-4 space-y-1 md:border-l md:border-[var(--hairline)] md:pl-6">
+            <p className="micro-label">WORST-CASE OVERPAYMENT</p>
             {pick ? (
-              <>
-                {activeResult.stable ? "Confirmed pick: " : "Interim pick: "}
-                <span className="text-[var(--accent-text)]">{pick.supplier_name}</span>
-              </>
+              <div className="text-[36px] leading-[40px] font-semibold tabular-nums text-[var(--ink)]">
+                <AnimatedNumber value={pick.max_regret} format={formatINRPerKg} />
+              </div>
             ) : (
-              "No comparable bounded pick"
+              <p className="text-[24px] font-semibold text-[var(--muted)] m-0">—</p>
             )}
-          </h1>
+          </div>
 
-          {pick && (
-            <p className="text-[16px] text-[var(--muted)]">
-              Worst-case overpayment:{" "}
-              <AnimatedNumber
-                value={pick.max_regret}
-                format={formatINRPerKg}
-                className="font-semibold text-[var(--ink)]"
-              />{" "}
-              · Basis:{" "}
-              <span className="text-[var(--ink)]">{activeResult.basis.replace("_", " ")}</span>
-            </p>
-          )}
+          <div className="md:col-span-3 flex flex-col items-start md:items-end gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {activeResult.stable ? (
+                <Chip tone="positive" icon={<CheckCircle2 className="h-3 w-3" />}>
+                  Stable
+                </Chip>
+              ) : (
+                <Chip tone="accent">One question to ask</Chip>
+              )}
+              {activeResult.sensitivity.fragile ? (
+                <Chip tone="caution" icon={<AlertTriangle className="h-3 w-3" />}>
+                  Fragile pick
+                </Chip>
+              ) : (
+                <Chip tone="positive">Holds +{activeResult.sensitivity.widen_pct}%</Chip>
+              )}
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Printer className="h-3.5 w-3.5" />}
+                onClick={() => window.print()}
+              >
+                Save as PDF
+              </Button>
+              {record.extractedBatch && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate(`/case/${record.id}/verify`)}
+                >
+                  Edit inputs
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<ClipboardList className="h-4 w-4" />}
-            onClick={() => setAuditOpen(true)}
-          >
-            How this was calculated
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<Printer className="h-4 w-4" />}
-            onClick={() => window.print()}
-          >
-            Save as PDF
-          </Button>
-          {record.extractedBatch && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate(`/case/${record.id}/verify`)}
-            >
-              Edit verified inputs
-            </Button>
-          )}
-        </div>
-      </div>
+      </Card>
 
       {/* Ties banner */}
       {activeResult.ties.length > 0 && (
         <Card className="border-[var(--caution)]/40 bg-[var(--caution)]/8 flex items-start gap-3">
-          <Scale className="h-5 w-5 text-[var(--caution-text)] shrink-0 mt-0.5" />
+          <Scale className="h-5 w-5 text-[var(--caution)] shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="text-[15px] font-semibold text-[var(--ink)]">
+            <p className="text-[15px] font-semibold text-[var(--ink)] m-0">
               Tie detected: {activeResult.ties.map((t) => t.quote_ids.join(" & ")).join(", ")}
             </p>
-            <p className="text-[14px] text-[var(--muted)]">{activeResult.ties[0].note}</p>
+            <p className="text-[14px] text-[var(--muted)] m-0">{activeResult.ties[0].note}</p>
           </div>
         </Card>
       )}
@@ -266,105 +277,182 @@ export function DecisionPage() {
       {loading ? (
         <Card className="space-y-3">
           <Skeleton className="h-6 w-1/3" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
         </Card>
       ) : (
-        <div className="space-y-6">
-          <IntervalStrip
-            result={activeResult}
-            onSelectProvenance={(prov, label) => setProvModal({ prov, label })}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 8 cols: IntervalStrip centrepiece + integrated What-if + RegretBars */}
+          <div className="lg:col-span-8 space-y-6">
+            <IntervalStrip
+              result={activeResult}
+              onSelectProvenance={(prov, label) => setProvModal({ prov, label })}
+            />
+            <WhatIfScrubber
+              request={record.analyzeRequest}
+              result={record.analyzeResult}
+              onSimulate={handleSimulate}
+              onReset={handleResetSim}
+              isSimulated={simResult !== null}
+            />
+            <RegretBars result={activeResult} />
+          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div className="space-y-4">
-              <OneQuestionCard result={activeResult} onDraftMessage={() => setDraftOpen(true)} />
-              {draftOpen && record.analyzeResult.clarifications[0] && (
-                <MessageApproval
-                  request={record.analyzeRequest}
-                  clarification={record.analyzeResult.clarifications[0]}
-                  onMarkSent={() => {
-                    setDraftOpen(false);
-                    setReplyOpen(true);
-                    updateCase(record.id, { status: "waiting_for_reply" });
-                    showToast("Marked as sent. Paste the reply when it arrives.", "info");
-                  }}
-                  onCancel={() => setDraftOpen(false)}
-                />
-              )}
-              {(replyOpen || (!record.analyzeResult.stable && record.rounds.length > 0)) &&
-                record.analyzeResult.clarifications[0] && (
-                  <ReplyLoopPanel
-                    clarification={record.analyzeResult.clarifications[0]}
-                    roundNumber={record.rounds.length}
-                    onConfirmUpdate={handleConfirmReplyUpdate}
-                  />
-                )}
-              <WhatIfScrubber
-                request={record.analyzeRequest}
-                result={record.analyzeResult}
-                onSimulate={handleSimulate}
-                onReset={handleResetSim}
-                isSimulated={simResult !== null}
-              />
-            </div>
-
-            <div className="space-y-6">
-              <RegretBars result={activeResult} />
-              <DecisionTimeline rounds={record.rounds} />
-              {/* Explains the saved result, not what-if simulations: no model call per slider move. */}
-              <ExplainPanel result={record.analyzeResult} />
-            </div>
+          {/* Right 4 cols: sticky OneQuestionCard */}
+          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+            <OneQuestionCard
+              result={activeResult}
+              onDraftMessage={() => setDraftOpen(true)}
+            />
           </div>
         </div>
       )}
 
-      {/* Exclusions & Comparability review */}
-      {(excludedQuotes.length > 0 || incompatibleItems.length > 0) && (
-        <Card className="space-y-4">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-[var(--caution-text)]" />
-            <h2 className="text-[18px] font-semibold text-[var(--ink)]">
-              Excluded &amp; comparability review
-            </h2>
-          </div>
-          <ul className="divide-y divide-[var(--hairline)]">
-            {excludedQuotes.map((q) => {
-              const isIncompatible = incompatibleItems.some((it) => it.quote_id === q.quote_id);
+      {/* Gate 2 Message approval + Reply loop */}
+      {draftOpen && record.analyzeResult.clarifications[0] && (
+        <MessageApproval
+          request={record.analyzeRequest}
+          clarification={record.analyzeResult.clarifications[0]}
+          onMarkSent={() => {
+            setDraftOpen(false);
+            setReplyOpen(true);
+            updateCase(record.id, { status: "waiting_for_reply" });
+            showToast("Marked as sent. Paste the reply when it arrives.", "info");
+          }}
+          onCancel={() => setDraftOpen(false)}
+        />
+      )}
+
+      {(replyOpen || (!record.analyzeResult.stable && record.rounds.length > 0)) &&
+        record.analyzeResult.clarifications[0] && (
+          <ReplyLoopPanel
+            clarification={record.analyzeResult.clarifications[0]}
+            roundNumber={record.rounds.length}
+            onConfirmUpdate={handleConfirmReplyUpdate}
+          />
+        )}
+
+      {/* Detail Tabs */}
+      <div className="space-y-4 pt-2">
+        <Segmented
+          ariaLabel="Decision details"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            { value: "why", label: "Why this pick" },
+            { value: "suppliers", label: `Suppliers (${activeResult.costs.length})` },
+            { value: "audit", label: "How this was calculated" },
+            { value: "history", label: `History (${record.rounds.length})` },
+          ]}
+        />
+
+        {activeTab === "why" && <ExplainPanel result={activeResult} />}
+
+        {activeTab === "suppliers" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {activeResult.costs.map((c) => {
+              const isIncompatible = incompatibleItems.some((it) => it.quote_id === c.quote_id);
               return (
-                <li
-                  key={q.quote_id}
-                  className="py-3 flex flex-wrap items-center justify-between gap-3 text-[14px]"
-                >
-                  <div>
-                    <span className="font-medium text-[var(--ink)]">
-                      {q.supplier_name} excluded:{" "}
-                    </span>
-                    <span className="text-[var(--muted)]">
-                      {q.exclusion_reasons.map(formatExclusionReason).join(", ")}
-                    </span>
+                <Card key={c.quote_id} className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[16px] font-semibold text-[var(--ink)]">
+                      {c.supplier_name}
+                    </h3>
+                    <Chip
+                      tone={
+                        c.status === "excluded"
+                          ? "danger"
+                          : c.quote_id === pick?.quote_id
+                            ? "accent"
+                            : "neutral"
+                      }
+                    >
+                      {c.status}
+                    </Chip>
                   </div>
+                  <p className="text-[14px] text-[var(--muted)] tabular-nums m-0">
+                    {c.cost
+                      ? `Delivered: ${formatRangePerKg(c.cost.lo, c.cost.hi)} · Max regret: ${
+                          c.max_regret !== null ? formatINRPerKg(c.max_regret) : "—"
+                        }`
+                      : `Excluded: ${c.exclusion_reasons.map(formatExclusionReason).join(", ")}`}
+                  </p>
+                  {c.inputs_used.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {c.inputs_used.map((inp) => (
+                        <button
+                          key={`${c.quote_id}-${inp.field}`}
+                          type="button"
+                          onClick={() =>
+                            setProvModal({
+                              prov: inp.provenance,
+                              label: `${c.supplier_name} · ${inp.field}`,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-sunken)] border border-[var(--hairline)] text-[11px] text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+                        >
+                          <FileSearch className="h-3 w-3 text-[var(--accent)]" />
+                          {inp.field}: {inp.provenance.ref}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {isIncompatible && (
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => void handleOverrideComparable(q.quote_id)}
+                      onClick={() => void handleOverrideComparable(c.quote_id)}
                     >
                       Treat as comparable
                     </Button>
                   )}
-                </li>
+                </Card>
               );
             })}
-          </ul>
+
+            {excludedQuotes.length === 0 && (
+              <p className="text-[13px] text-[var(--muted)] md:col-span-2">
+                All suppliers are comparable and bounded.
+              </p>
+            )}
+          </div>
+        )}
+
+        {activeTab === "audit" && (
+          <Card className="space-y-4">
+            <h2 className="text-[18px] font-semibold text-[var(--ink)]">
+              How this was calculated
+            </h2>
+            <ol className="space-y-4 list-none p-0 m-0">
+              {activeResult.audit.map((entry, idx) => (
+                <li key={`${entry.step}-${idx}`} className="flex gap-3">
+                  <span className="h-6 w-6 shrink-0 rounded-full bg-[var(--accent)]/12 text-[var(--accent)] text-[12px] font-semibold flex items-center justify-center tabular-nums">
+                    {idx + 1}
+                  </span>
+                  <div className="space-y-0.5">
+                    <p className="micro-label text-[var(--ink)]">{entry.step}</p>
+                    <p className="text-[14px] leading-[20px] text-[var(--muted)] m-0">
+                      {entry.detail}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        )}
+
+        {activeTab === "history" && <DecisionTimeline rounds={record.rounds} />}
+      </div>
+
+      {excludedQuotes.length > 0 && activeTab !== "suppliers" && (
+        <Card className="flex items-center gap-2.5 text-[13px] text-[var(--muted)]">
+          <ShieldAlert className="h-4 w-4 text-[var(--caution)] shrink-0" />
+          <span>
+            {excludedQuotes.length} supplier{excludedQuotes.length === 1 ? "" : "s"} excluded. Open
+            the <strong>Suppliers</strong> tab to review or override comparability.
+          </span>
         </Card>
       )}
-
-      <AuditDrawer
-        open={auditOpen}
-        audit={activeResult.audit}
-        onClose={() => setAuditOpen(false)}
-      />
 
       <SourcePanel
         open={provModal !== null}

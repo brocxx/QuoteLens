@@ -43,7 +43,6 @@ export function ReplyLoopPanel({
         reply_text: replyText.trim(),
         pending: { quote_id: clarification.quote_id, field: clarification.field },
       });
-      setParsed(null);
       setParsed(res);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Could not parse reply.");
@@ -78,11 +77,11 @@ export function ReplyLoopPanel({
   };
 
   return (
-    <Card className="border-[var(--accent)]/25 space-y-4">
+    <Card variant="sunken" className="border-[var(--accent)]/30 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <MessageSquareReply className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
-          <h2 className="text-[18px] font-semibold text-[var(--ink)]">
+          <MessageSquareReply className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <h2 className="text-[17px] font-semibold text-[var(--ink)]">
             Paste {clarification.supplier_name}&apos;s reply
           </h2>
         </div>
@@ -92,7 +91,7 @@ export function ReplyLoopPanel({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="reply-text" className="text-[13px] text-[var(--muted)]">
-            Paste their WhatsApp or phone reply (e.g. &quot;freight 12 per kg&quot;)
+            Paste their WhatsApp or phone reply
           </label>
           <button
             type="button"
@@ -100,7 +99,7 @@ export function ReplyLoopPanel({
               setReplyText("freight 12 per kg");
               setError(null);
             }}
-            className="text-[12px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
+            className="text-[12px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
           >
             Use sample reply (&quot;freight 12 per kg&quot;)
           </button>
@@ -110,15 +109,15 @@ export function ReplyLoopPanel({
           rows={3}
           value={replyText}
           onChange={(e) => setReplyText(e.target.value)}
-          placeholder="Paste supplier's reply..."
-          className="w-full rounded-[var(--radius-sm)] border border-[var(--hairline)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--ink)] focus:outline-2 focus:outline-[var(--accent)]"
+          placeholder="e.g. freight 12 per kg"
+          className="w-full rounded-[var(--radius-sm)] border border-[var(--hairline)] bg-[var(--surface)] p-3 text-[14px] text-[var(--ink)]"
         />
       </div>
 
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-3 py-2 text-[13px] text-[var(--danger-text)]"
+          className="flex items-center gap-2 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-3 py-2 text-[13px] text-[var(--danger)]"
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
@@ -132,14 +131,14 @@ export function ReplyLoopPanel({
       </div>
 
       {parsed && parsed.updates.length === 0 && parsed.note && (
-        <p className="text-[13px] text-[var(--caution-text)]">{parsed.note}</p>
+        <p className="text-[13px] text-[var(--caution)] m-0">{parsed.note}</p>
       )}
 
       {firstUpdate && (
-        <div className="rounded-[var(--radius-sm)] border border-[var(--positive)]/35 bg-[var(--positive)]/8 p-4 space-y-3">
+        <div className="rounded-[var(--radius-sm)] border border-[var(--positive)]/35 bg-[var(--surface)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--ink)]">
-              <CheckCircle2 className="h-4 w-4 text-[var(--positive-text)]" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--positive)]" />
               Parsed {firstUpdate.field}:{" "}
               <span className="tabular-nums">
                 {firstUpdate.lo === firstUpdate.hi
@@ -148,28 +147,14 @@ export function ReplyLoopPanel({
               </span>
               {firstUpdate.freight_basis ? ` (${firstUpdate.freight_basis.replace("_", " ")})` : ""}
             </span>
-            <Chip tone={firstUpdate.needs_review ? "caution" : "positive"}>
-              {firstUpdate.needs_review ? "Check this · " : ""}Confidence{" "}
-              {Math.round(firstUpdate.confidence * 100)}%
-            </Chip>
+            <Chip tone="positive">Confidence {Math.round(firstUpdate.confidence * 100)}%</Chip>
           </div>
 
-          {(firstUpdate.needs_review || parsed?.note) && (
-            <p className="flex items-start gap-1.5 text-[13px] text-[var(--caution-text)]">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                {parsed?.note ?? "This reading is uncertain."} Compare it with the reply before you
-                confirm.
-              </span>
-            </p>
-          )}
-
-          <p className="text-[13px] text-[var(--muted)]">
-            Verbatim snippet:{" "}
+          <div className="rounded-[10px] rounded-bl-[3px] bg-[var(--surface-sunken)] border border-[var(--hairline)] px-3 py-2 text-[13px] text-[var(--ink)]">
             <mark className="rounded px-1 py-0.5 bg-[var(--accent)]/20 text-[var(--ink)]">
               {firstUpdate.verbatim_snippet}
             </mark>
-          </p>
+          </div>
 
           <div className="flex justify-end">
             <Button size="sm" loading={applying} onClick={() => void handleConfirm()}>

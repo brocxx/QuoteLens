@@ -1,6 +1,6 @@
-import { MotionConfig } from "framer-motion";
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { motion, MotionConfig, useReducedMotion } from "framer-motion";
+import { lazy, Suspense, type ReactNode } from "react";
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { KeyboardShortcuts } from "./components/KeyboardShortcuts";
 import { AppShell } from "./components/layout/AppShell";
 import { Button } from "./components/ui/Button";
@@ -22,7 +22,9 @@ const VerifyPage = lazy(() =>
 const DecisionPage = lazy(() =>
   import("./pages/DecisionPage").then((m) => ({ default: m.DecisionPage })),
 );
-const CasesPage = lazy(() => import("./pages/CasesPage").then((m) => ({ default: m.CasesPage })));
+const CasesPage = lazy(() =>
+  import("./pages/CasesPage").then((m) => ({ default: m.CasesPage })),
+);
 const StyleguidePage = lazy(() =>
   import("./pages/StyleguidePage").then((m) => ({ default: m.StyleguidePage })),
 );
@@ -37,14 +39,49 @@ function RouteFallback() {
 }
 
 function NotFoundPage() {
+  const navigate = useNavigate();
   return (
     <Card padding="lg" className="max-w-xl mx-auto text-center space-y-4">
       <h1 className="text-[28px] font-semibold">Page not found</h1>
       <p className="text-[15px] text-[var(--muted)]">The requested page does not exist.</p>
-      <Link to="/">
-        <Button>Back home</Button>
-      </Link>
+      <Button onClick={() => navigate("/")}>Back home</Button>
     </Card>
+  );
+}
+
+function PageTransition({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const prefersReduced = useReducedMotion();
+
+  return (
+    <motion.div
+      key={location.pathname}
+      initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function AppRoutes() {
+  return (
+    <AppShell>
+      <Suspense fallback={<RouteFallback />}>
+        <PageTransition>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/new" element={<IntakePage />} />
+            <Route path="/case/:id/verify" element={<VerifyPage />} />
+            <Route path="/case/:id" element={<DecisionPage />} />
+            <Route path="/cases" element={<CasesPage />} />
+            <Route path="/dev/styleguide" element={<StyleguidePage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </PageTransition>
+      </Suspense>
+    </AppShell>
   );
 }
 
@@ -56,19 +93,7 @@ export function App() {
           <ToastProvider>
             <BrowserRouter>
               <KeyboardShortcuts />
-              <AppShell>
-                <Suspense fallback={<RouteFallback />}>
-                  <Routes>
-                    <Route path="/" element={<LandingPage />} />
-                    <Route path="/new" element={<IntakePage />} />
-                    <Route path="/case/:id/verify" element={<VerifyPage />} />
-                    <Route path="/case/:id" element={<DecisionPage />} />
-                    <Route path="/cases" element={<CasesPage />} />
-                    <Route path="/styleguide" element={<StyleguidePage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </Suspense>
-              </AppShell>
+              <AppRoutes />
             </BrowserRouter>
           </ToastProvider>
         </MotionConfig>

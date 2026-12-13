@@ -32,18 +32,17 @@ for (const theme of ["light", "dark"] as const) {
     await expectNoViolations(page, "verify");
 
     await page.goto("/");
-    await page.getByRole("button", { name: "Load the worked example" }).click();
+    await page.getByRole("button", { name: "Load the worked example" }).first().click();
     await expect(page.getByRole("heading", { name: /Interim pick: Supplier C/ })).toBeVisible();
     await page.waitForTimeout(1600);
     await expectNoViolations(page, "decision");
 
     await page.getByRole("button", { name: "Draft the message" }).click();
-    await expect(page.getByText("Contains only this supplier's own numbers")).toBeVisible();
+    await expect(page.getByText("Contains only this supplier's own numbers").first()).toBeVisible();
     await expectNoViolations(page, "approval");
 
-    await page.getByRole("button", { name: "How this was calculated" }).click();
-    await expectNoViolations(page, "audit drawer");
-    await page.keyboard.press("Escape");
+    await page.getByRole("radio", { name: "How this was calculated" }).click();
+    await expectNoViolations(page, "audit tab");
 
     await page.goto("/cases");
     await expectNoViolations(page, "cases");
@@ -52,7 +51,7 @@ for (const theme of ["light", "dark"] as const) {
 
 test("the main path works with the keyboard alone", async ({ page }) => {
   await page.goto("/");
-  const compare = page.getByRole("button", { name: "Compare quotes" }).first();
+  const compare = page.getByRole("button", { name: "Compare quotes" }).nth(1);
   for (let i = 0; i < 15 && !(await compare.evaluate((el) => el === document.activeElement)); i++) {
     await page.keyboard.press("Tab");
   }

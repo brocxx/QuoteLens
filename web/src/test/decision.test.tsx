@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MotionConfig } from "framer-motion";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -57,14 +57,14 @@ describe("DecisionPage variants", () => {
   it("renders golden v1 interim pick and rank-1 clarification", () => {
     renderDecisionWithResult(resV1);
     expect(screen.getByText(/Interim pick:/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pick holds if bounds are 20% wider/i)).toBeInTheDocument();
+    expect(screen.getByText(/Holds \+20%/i)).toBeInTheDocument();
     expect(screen.getByText(/Ask Supplier B:/i)).toBeInTheDocument();
   });
 
   it("renders golden v2 stable decision state", () => {
     renderDecisionWithResult(resV2);
-    expect(screen.getByText(/Decision is stable/i)).toBeInTheDocument();
-    expect(screen.getByText(/Supplier C is the confirmed pick/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Decision is stable/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Decision is stable: Supplier C/i)).toBeInTheDocument();
   });
 
   it("renders tie banner when ties exist", () => {
@@ -98,7 +98,8 @@ describe("DecisionPage variants", () => {
     });
     renderDecisionWithResult(fragileExcl);
     expect(screen.getByText(/Fragile pick/i)).toBeInTheDocument();
-    expect(screen.getByText(/Supplier D excluded:/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /Suppliers/i }));
+    expect(screen.getAllByText(/Supplier D/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/freight not stated/i)).toBeInTheDocument();
   });
 });
