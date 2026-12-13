@@ -791,18 +791,46 @@ export function VerifyPage() {
 
       {/* Bottom confirmation bar */}
       <div className="rounded-[var(--radius-md)] border border-[var(--hairline-strong)] bg-[var(--surface)] shadow-[var(--shadow-sm)] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[13px] text-[var(--muted)] m-0">
+        <div className="text-[13px] text-[var(--muted)] m-0">
           {remainingReviewCount > 0 ? (
-            <>
-              <strong className="text-[var(--caution)] tabular-nums">{remainingReviewCount}</strong>{" "}
-              field{remainingReviewCount === 1 ? "" : "s"} need review before calculating
-            </>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span>
+                <strong className="text-[var(--caution)] tabular-nums">
+                  {remainingReviewCount}
+                </strong>{" "}
+                field{remainingReviewCount === 1 ? "" : "s"} still need review in
+              </span>
+              {/* Name the suppliers and let the owner jump there: the count alone hides that the
+                  remaining fields can be on other supplier tabs. */}
+              {rows
+                .map((r) => ({
+                  row: r,
+                  pending: ALL_FIELD_KEYS.filter((k) => !confirmedMap[`${r.quoteId}:${k}`]).length,
+                }))
+                .filter((x) => x.pending > 0)
+                .map(({ row, pending }) => (
+                  <button
+                    key={row.quoteId}
+                    type="button"
+                    aria-label={`Review ${row.supplierName}, ${pending} field${pending === 1 ? "" : "s"}`}
+                    onClick={() => {
+                      setActiveQuoteId(row.quoteId);
+                      const q = quotes.find((item) => item.quote_id === row.quoteId);
+                      if (q?.price.source) setActiveSource(q.price.source);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--caution)]/40 bg-[var(--caution)]/10 px-2.5 py-0.5 text-[12px] font-medium text-[var(--caution-text)] hover:bg-[var(--caution)]/20 cursor-pointer"
+                  >
+                    {row.supplierName} ({pending})
+                  </button>
+                ))}
+            </div>
           ) : (
             <span className="text-[var(--positive)] font-medium">
               All extracted fields verified
             </span>
           )}
-        </p>
+        </div>
         <Button
           size="md"
           loading={submitting}
