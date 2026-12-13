@@ -200,7 +200,7 @@ export function DecisionPage() {
             {pick ? (
               <>
                 {activeResult.stable ? "Confirmed pick: " : "Interim pick: "}
-                <span className="text-[var(--accent)]">{pick.supplier_name}</span>
+                <span className="text-[var(--accent-text)]">{pick.supplier_name}</span>
               </>
             ) : (
               "No comparable bounded pick"
@@ -253,7 +253,7 @@ export function DecisionPage() {
       {/* Ties banner */}
       {activeResult.ties.length > 0 && (
         <Card className="border-[var(--caution)]/40 bg-[var(--caution)]/8 flex items-start gap-3">
-          <Scale className="h-5 w-5 text-[var(--caution)] shrink-0 mt-0.5" />
+          <Scale className="h-5 w-5 text-[var(--caution-text)] shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="text-[15px] font-semibold text-[var(--ink)]">
               Tie detected: {activeResult.ties.map((t) => t.quote_ids.join(" & ")).join(", ")}
@@ -323,7 +323,7 @@ export function DecisionPage() {
       {(excludedQuotes.length > 0 || incompatibleItems.length > 0) && (
         <Card className="space-y-4">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-[var(--caution)]" />
+            <ShieldAlert className="h-4 w-4 text-[var(--caution-text)]" />
             <h2 className="text-[18px] font-semibold text-[var(--ink)]">
               Excluded &amp; comparability review
             </h2>

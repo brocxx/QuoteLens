@@ -24,7 +24,7 @@ export function DecisionTimeline({ rounds }: { rounds: DecisionRound[] }) {
     <Card className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <History className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
           <h2 className="text-[18px] font-semibold text-[var(--ink)]">Decision timeline</h2>
         </div>
 
@@ -33,7 +33,7 @@ export function DecisionTimeline({ rounds }: { rounds: DecisionRound[] }) {
           height={height}
           viewBox={`0 0 ${width} ${height}`}
           aria-label="Worst-case regret sparkline across rounds"
-          className="text-[var(--accent)]"
+          className="text-[var(--accent-text)]"
         >
           <polyline
             fill="none"

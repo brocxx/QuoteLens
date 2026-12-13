@@ -68,7 +68,7 @@ export function CasesPage() {
                   </div>
                   <Link
                     to={targetRoute}
-                    className="block text-[18px] font-semibold text-[var(--ink)] hover:text-[var(--accent)] truncate no-underline"
+                    className="block text-[18px] font-semibold text-[var(--ink)] hover:text-[var(--accent-text)] truncate no-underline"
                   >
                     {c.materialLabel}
                   </Link>
@@ -103,7 +103,7 @@ export function CasesPage() {
                     size="sm"
                     variant="ghost"
                     aria-label={`Delete ${c.materialLabel}`}
-                    icon={<Trash2 className="h-3.5 w-3.5 text-[var(--danger)]" />}
+                    icon={<Trash2 className="h-3.5 w-3.5 text-[var(--danger-text)]" />}
                     onClick={() => {
                       deleteCase(c.id);
                       showToast("Comparison deleted.", "info");

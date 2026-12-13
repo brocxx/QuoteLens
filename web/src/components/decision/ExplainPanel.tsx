@@ -41,7 +41,7 @@ export function ExplainPanel({ result }: { result: AnalyzeResult }) {
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <BookOpen className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
           <h2 className="text-[18px] font-semibold text-[var(--ink)]">Explain in plain words</h2>
           {data && data.guardrail.passed && (
             <Chip tone="neutral">{providerLabel(data.provider)}</Chip>
@@ -75,7 +75,7 @@ export function ExplainPanel({ result }: { result: AnalyzeResult }) {
       )}
 
       {error && !loading && (
-        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[13px] text-[var(--danger)]">
+        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[13px] text-[var(--danger-text)]">
           <span className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}

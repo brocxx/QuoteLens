@@ -81,7 +81,7 @@ export function ReplyLoopPanel({
     <Card className="border-[var(--accent)]/25 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <MessageSquareReply className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <MessageSquareReply className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
           <h2 className="text-[18px] font-semibold text-[var(--ink)]">
             Paste {clarification.supplier_name}&apos;s reply
           </h2>
@@ -100,7 +100,7 @@ export function ReplyLoopPanel({
               setReplyText("freight 12 per kg");
               setError(null);
             }}
-            className="text-[12px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
+            className="text-[12px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
           >
             Use sample reply (&quot;freight 12 per kg&quot;)
           </button>
@@ -118,7 +118,7 @@ export function ReplyLoopPanel({
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-3 py-2 text-[13px] text-[var(--danger)]"
+          className="flex items-center gap-2 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-3 py-2 text-[13px] text-[var(--danger-text)]"
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
@@ -132,14 +132,14 @@ export function ReplyLoopPanel({
       </div>
 
       {parsed && parsed.updates.length === 0 && parsed.note && (
-        <p className="text-[13px] text-[var(--caution)]">{parsed.note}</p>
+        <p className="text-[13px] text-[var(--caution-text)]">{parsed.note}</p>
       )}
 
       {firstUpdate && (
         <div className="rounded-[var(--radius-sm)] border border-[var(--positive)]/35 bg-[var(--positive)]/8 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--ink)]">
-              <CheckCircle2 className="h-4 w-4 text-[var(--positive)]" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--positive-text)]" />
               Parsed {firstUpdate.field}:{" "}
               <span className="tabular-nums">
                 {firstUpdate.lo === firstUpdate.hi
@@ -155,7 +155,7 @@ export function ReplyLoopPanel({
           </div>
 
           {(firstUpdate.needs_review || parsed?.note) && (
-            <p className="flex items-start gap-1.5 text-[13px] text-[var(--caution)]">
+            <p className="flex items-start gap-1.5 text-[13px] text-[var(--caution-text)]">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 {parsed?.note ?? "This reading is uncertain."} Compare it with the reply before you

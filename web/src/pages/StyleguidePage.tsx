@@ -124,7 +124,7 @@ export function StyleguidePage() {
     <div className="space-y-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--hairline)] pb-6">
         <div>
-          <p className="text-[13px] font-medium text-[var(--accent)] mb-1">Design System</p>
+          <p className="text-[13px] font-medium text-[var(--accent-text)] mb-1">Design System</p>
           <h1 className="text-[36px] sm:text-[40px] leading-[44px] font-semibold tracking-[-0.02em]">
             QuoteLens Primitives
           </h1>

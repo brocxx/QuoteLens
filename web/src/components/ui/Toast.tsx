@@ -52,12 +52,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               className="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--hairline)] shadow-[var(--shadow-md)] text-[14px]"
             >
               {toast.tone === "success" && (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--positive)]" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--positive-text)]" />
               )}
               {toast.tone === "error" && (
-                <AlertCircle className="h-4 w-4 shrink-0 text-[var(--danger)]" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-[var(--danger-text)]" />
               )}
-              {toast.tone === "info" && <Info className="h-4 w-4 shrink-0 text-[var(--accent)]" />}
+              {toast.tone === "info" && (
+                <Info className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+              )}
               <span className="flex-1 text-[var(--ink)]">{toast.message}</span>
               <button
                 type="button"

@@ -78,13 +78,13 @@ export function WhatIfScrubber({
     <Card className="space-y-4 bg-[var(--surface-2)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <SlidersHorizontal className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
           <span className="text-[14px] font-medium text-[var(--ink)]">
             What-if simulation (not saved)
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[14px] font-semibold text-[var(--accent)] tabular-nums">
+          <span className="text-[14px] font-semibold text-[var(--accent-text)] tabular-nums">
             {clar.supplier_name} {clar.field}: {formatCompactNumber(sliderVal)}
           </span>
           {isSimulated && (
@@ -104,7 +104,7 @@ export function WhatIfScrubber({
         {thresholdPct !== null && clar.flip_threshold !== null && (
           <div
             style={{ left: `${thresholdPct}%` }}
-            className="absolute top-0 -translate-x-1/2 text-[11px] font-medium text-[var(--caution)] tabular-nums whitespace-nowrap pointer-events-none"
+            className="absolute top-0 -translate-x-1/2 text-[11px] font-medium text-[var(--caution-text)] tabular-nums whitespace-nowrap pointer-events-none"
           >
             break-even {formatCompactNumber(clar.flip_threshold)}
           </div>

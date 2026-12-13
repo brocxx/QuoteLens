@@ -11,10 +11,10 @@ type ChipProps = {
 
 const toneStyles: Record<ChipTone, string> = {
   neutral: "bg-[var(--surface-2)] text-[var(--muted)] border-[var(--hairline)]",
-  accent: "bg-[var(--accent)]/12 text-[var(--accent)] border-[var(--accent)]/25",
-  positive: "bg-[var(--positive)]/12 text-[var(--positive)] border-[var(--positive)]/25",
-  caution: "bg-[var(--caution)]/12 text-[var(--caution)] border-[var(--caution)]/25",
-  danger: "bg-[var(--danger)]/12 text-[var(--danger)] border-[var(--danger)]/25",
+  accent: "bg-[var(--accent)]/12 text-[var(--accent-text)] border-[var(--accent)]/25",
+  positive: "bg-[var(--positive)]/12 text-[var(--positive-text)] border-[var(--positive)]/25",
+  caution: "bg-[var(--caution)]/12 text-[var(--caution-text)] border-[var(--caution)]/25",
+  danger: "bg-[var(--danger)]/12 text-[var(--danger-text)] border-[var(--danger)]/25",
 };
 
 export function Chip({ tone = "neutral", icon, children, className = "" }: ChipProps) {

@@ -38,7 +38,9 @@ export function RegretBars({ result }: { result: AnalyzeResult }) {
                 <AnimatedNumber
                   value={regret}
                   format={formatINRPerKg}
-                  className={isPick ? "font-semibold text-[var(--accent)]" : "text-[var(--ink)]"}
+                  className={
+                    isPick ? "font-semibold text-[var(--accent-text)]" : "text-[var(--ink)]"
+                  }
                 />
               </div>
               <div className="h-2.5 w-full rounded-full bg-[var(--surface-2)] border border-[var(--hairline)] overflow-hidden">

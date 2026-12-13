@@ -19,7 +19,7 @@ function renderHighlightedPreview(text: string, snippet: string) {
       <div className="space-y-3">
         <p className="whitespace-pre-wrap text-[14px] leading-[22px] text-[var(--ink)]">{text}</p>
         <div className="rounded-[10px] border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-3">
-          <p className="text-[11px] font-medium text-[var(--accent)] mb-1">Cited snippet</p>
+          <p className="text-[11px] font-medium text-[var(--accent-text)] mb-1">Cited snippet</p>
           <p className="text-[13px] text-[var(--ink)]">{snippet}</p>
         </div>
       </div>
@@ -78,7 +78,7 @@ export function SourcePanel({ open, sourceRef, sources, fieldLabel, onClose }: S
           >
             <div className="flex items-start justify-between gap-3 border-b border-[var(--hairline)] pb-4">
               <div>
-                <p className="text-[12px] font-medium text-[var(--accent)] uppercase tracking-wider">
+                <p className="text-[12px] font-medium text-[var(--accent-text)] uppercase tracking-wider">
                   Source provenance
                 </p>
                 <h2 className="text-[20px] font-semibold text-[var(--ink)] mt-0.5">
@@ -96,7 +96,7 @@ export function SourcePanel({ open, sourceRef, sources, fieldLabel, onClose }: S
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--muted)]">
-              <FileText className="h-4 w-4 text-[var(--accent)]" />
+              <FileText className="h-4 w-4 text-[var(--accent-text)]" />
               <span className="font-medium text-[var(--ink)]">
                 {sourceDoc?.filename ?? sourceRef.source_id}
               </span>

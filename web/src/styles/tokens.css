@@ -10,6 +10,14 @@
   --positive: #1f9d55;
   --caution: #c77700;
   --danger: #d92d20;
+  /* WCAG AA (>= 4.5:1) text and filled-button colours. The brand colours above stay for fills,
+     borders, icons and charts; small text uses these so it stays readable on tinted chips too. */
+  --accent-text: #005bb8;
+  --positive-text: #126e39;
+  --caution-text: #8f5400;
+  --danger-text: #b42318;
+  --accent-fill: #0071e3;
+  --danger-fill: #c4291d;
   --glass-bg: rgba(255, 255, 255, 0.72);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.07);
@@ -33,6 +41,13 @@
   --positive: #32d74b;
   --caution: #ff9f0a;
   --danger: #ff453a;
+  --accent-text: #66b5ff;
+  --positive-text: #32d74b;
+  --caution-text: #ff9f0a;
+  --danger-text: #ff7b73;
+  /* White on #2997ff is only 3:1, so filled buttons use the deeper accent in dark mode too. */
+  --accent-fill: #0071e3;
+  --danger-fill: #c4291d;
   --glass-bg: rgba(28, 28, 30, 0.72);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.22);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.35);

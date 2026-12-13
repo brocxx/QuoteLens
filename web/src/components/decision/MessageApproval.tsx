@@ -132,7 +132,7 @@ export function MessageApproval({
       )}
 
       {error && !loading && (
-        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[13px] text-[var(--danger)]">
+        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[13px] text-[var(--danger-text)]">
           <span className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}
@@ -175,7 +175,7 @@ export function MessageApproval({
 
           {messageText.trim() !== draftData.message_native.trim() && (
             <div className="flex items-start gap-2 rounded-[10px] border border-[var(--caution)]/35 bg-[var(--caution)]/8 px-3 py-2 text-[13px] text-[var(--ink)]">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[var(--caution)]" />
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[var(--caution-text)]" />
               <span>
                 You edited this message, so the automatic check no longer covers it and the English
                 meaning may not match. Make sure it does not mention other suppliers, their prices
@@ -184,7 +184,7 @@ export function MessageApproval({
                   type="button"
                   onClick={() => setMessageText(draftData.message_native)}
                   disabled={approved}
-                  className="font-medium text-[var(--accent)] hover:underline cursor-pointer disabled:cursor-default"
+                  className="font-medium text-[var(--accent-text)] hover:underline cursor-pointer disabled:cursor-default"
                 >
                   Undo my edits
                 </button>
@@ -194,14 +194,14 @@ export function MessageApproval({
 
           {/* Guardrail status */}
           {draftData.guardrail.passed ? (
-            <div className="flex items-center gap-2 text-[13px] text-[var(--positive)]">
+            <div className="flex items-center gap-2 text-[13px] text-[var(--positive-text)]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>Contains only this supplier&apos;s own numbers</span>
             </div>
           ) : (
             <div
               role="alert"
-              className="rounded-[10px] border border-[var(--danger)]/40 bg-[var(--danger)]/10 p-3 text-[13px] text-[var(--danger)] space-y-1"
+              className="rounded-[10px] border border-[var(--danger)]/40 bg-[var(--danger)]/10 p-3 text-[13px] text-[var(--danger-text)] space-y-1"
             >
               <div className="flex items-center gap-2 font-medium">
                 <ShieldAlert className="h-4 w-4 shrink-0" />

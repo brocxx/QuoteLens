@@ -211,7 +211,7 @@ export function IntakePage() {
                     setPastedText(SAMPLE_MESSAGES);
                     setErrorMsg(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 text-[var(--accent)] text-[12px] font-medium hover:bg-[var(--accent)]/15 cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 text-[var(--accent-text)] text-[12px] font-medium hover:bg-[var(--accent)]/15 cursor-pointer transition-colors"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   Use sample messages
@@ -233,7 +233,7 @@ export function IntakePage() {
             {errorMsg && (
               <div
                 role="alert"
-                className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[14px] text-[var(--danger)]"
+                className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[14px] text-[var(--danger-text)]"
               >
                 <span className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 shrink-0" />
@@ -256,9 +256,9 @@ export function IntakePage() {
                   return (
                     <div key={label} className="flex items-center gap-2.5 text-[14px]">
                       {done ? (
-                        <CheckCircle2 className="h-4 w-4 text-[var(--positive)]" />
+                        <CheckCircle2 className="h-4 w-4 text-[var(--positive-text)]" />
                       ) : current ? (
-                        <Loader2 className="h-4 w-4 text-[var(--accent)] animate-spin" />
+                        <Loader2 className="h-4 w-4 text-[var(--accent-text)] animate-spin" />
                       ) : (
                         <span className="h-4 w-4 rounded-full border border-[var(--hairline)]" />
                       )}
@@ -377,7 +377,7 @@ export function IntakePage() {
                 onClick={() => setItcEligible((v) => !v)}
                 className={`w-full h-10 rounded-[10px] border px-3 text-[14px] font-medium cursor-pointer transition-colors ${
                   itcEligible
-                    ? "border-[var(--positive)]/40 bg-[var(--positive)]/12 text-[var(--positive)]"
+                    ? "border-[var(--positive)]/40 bg-[var(--positive)]/12 text-[var(--positive-text)]"
                     : "border-[var(--hairline)] bg-[var(--surface-2)] text-[var(--muted)]"
                 }`}
               >

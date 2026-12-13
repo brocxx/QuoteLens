@@ -32,7 +32,7 @@ export function OneQuestionCard({ result, onDraftMessage }: OneQuestionCardProps
     return (
       <Card elevated className="border-[var(--positive)]/35 bg-[var(--positive)]/6 space-y-3">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 text-[var(--positive)]" />
+          <CheckCircle2 className="h-5 w-5 text-[var(--positive-text)]" />
           <Chip tone="positive">Decision is stable</Chip>
         </div>
         <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
@@ -71,11 +71,11 @@ export function OneQuestionCard({ result, onDraftMessage }: OneQuestionCardProps
         <div className="flex items-center gap-2 text-[13px] tabular-nums">
           <span className="text-[var(--muted)]">Worst-case regret:</span>
           <AnimatedNumber value={currentRegret} format={formatINRPerKg} className="font-semibold" />
-          <ArrowRight className="h-3.5 w-3.5 text-[var(--positive)]" />
+          <ArrowRight className="h-3.5 w-3.5 text-[var(--positive-text)]" />
           <AnimatedNumber
             value={top.residual_regret_if_resolved}
             format={formatINRPerKg}
-            className="font-semibold text-[var(--positive)]"
+            className="font-semibold text-[var(--positive-text)]"
           />
         </div>
       </div>

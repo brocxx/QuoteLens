@@ -44,7 +44,7 @@ export function AuditDrawer({ open, audit, onClose }: AuditDrawerProps) {
           >
             <div className="flex items-start justify-between gap-3 border-b border-[var(--hairline)] pb-4">
               <div>
-                <p className="text-[12px] font-medium text-[var(--accent)] uppercase tracking-wider">
+                <p className="text-[12px] font-medium text-[var(--accent-text)] uppercase tracking-wider">
                   Deterministic audit log
                 </p>
                 <h2 className="text-[20px] font-semibold text-[var(--ink)] mt-0.5">
@@ -64,7 +64,7 @@ export function AuditDrawer({ open, audit, onClose }: AuditDrawerProps) {
             <ol className="space-y-4">
               {audit.map((entry, idx) => (
                 <li key={`${entry.step}-${idx}`} className="flex gap-3">
-                  <span className="h-6 w-6 shrink-0 rounded-full bg-[var(--accent)]/12 text-[var(--accent)] text-[12px] font-semibold flex items-center justify-center tabular-nums">
+                  <span className="h-6 w-6 shrink-0 rounded-full bg-[var(--accent)]/12 text-[var(--accent-text)] text-[12px] font-semibold flex items-center justify-center tabular-nums">
                     {idx + 1}
                   </span>
                   <div className="space-y-0.5">
