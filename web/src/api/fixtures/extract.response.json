@@ -1,0 +1,272 @@
+{
+  "batch_id": "batch-demo",
+  "sources": [
+    {
+      "source_id": "src-A",
+      "filename": "pasted-text-1",
+      "mime": "text/plain",
+      "kind": "text",
+      "text_preview": "Sir PP granules 60/kg, transport 6/kg extra. Dispatch in 3 days"
+    },
+    {
+      "source_id": "src-B",
+      "filename": "pasted-text-2",
+      "mime": "text/plain",
+      "kind": "text",
+      "text_preview": "PP dana 56 rs kg. freight actual alag se"
+    },
+    {
+      "source_id": "src-C",
+      "filename": "pasted-text-3",
+      "mime": "text/plain",
+      "kind": "text",
+      "text_preview": "Rate 63/kg. Freight 2/kg to your gate. Advance payment."
+    }
+  ],
+  "quotes": [
+    {
+      "quote_id": "A",
+      "supplier_name": {
+        "value": "Supplier A",
+        "confidence": 0.5,
+        "source": null,
+        "needs_review": true
+      },
+      "material": {
+        "value": "Polypropylene granules",
+        "confidence": 0.6,
+        "source": {
+          "source_id": "src-A",
+          "snippet": "PP granules"
+        },
+        "needs_review": true
+      },
+      "grade": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": true
+      },
+      "spec": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "price": {
+        "value": 60,
+        "confidence": 0.95,
+        "source": {
+          "source_id": "src-A",
+          "snippet": "PP granules 60/kg"
+        },
+        "needs_review": false
+      },
+      "price_unit": {
+        "value": "kg",
+        "confidence": 0.95,
+        "source": {
+          "source_id": "src-A",
+          "snippet": "PP granules 60/kg"
+        },
+        "needs_review": false
+      },
+      "freight": {
+        "value": 6,
+        "confidence": 0.9,
+        "source": {
+          "source_id": "src-A",
+          "snippet": "transport 6/kg extra"
+        },
+        "needs_review": false
+      },
+      "freight_basis": {
+        "value": "per_kg",
+        "confidence": 0.9,
+        "source": {
+          "source_id": "src-A",
+          "snippet": "transport 6/kg extra"
+        },
+        "needs_review": false
+      },
+      "gst_rate_pct": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "payment_days": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "language_detected": "en",
+      "overall_confidence": 0.9
+    },
+    {
+      "quote_id": "B",
+      "supplier_name": {
+        "value": "Supplier B",
+        "confidence": 0.5,
+        "source": null,
+        "needs_review": true
+      },
+      "material": {
+        "value": "Polypropylene granules",
+        "confidence": 0.6,
+        "source": {
+          "source_id": "src-B",
+          "snippet": "PP dana"
+        },
+        "needs_review": true
+      },
+      "grade": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": true
+      },
+      "spec": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "price": {
+        "value": 56,
+        "confidence": 0.95,
+        "source": {
+          "source_id": "src-B",
+          "snippet": "PP dana 56 rs kg"
+        },
+        "needs_review": false
+      },
+      "price_unit": {
+        "value": "kg",
+        "confidence": 0.95,
+        "source": {
+          "source_id": "src-B",
+          "snippet": "PP dana 56 rs kg"
+        },
+        "needs_review": false
+      },
+      "freight": {
+        "value": null,
+        "confidence": 0.0,
+        "source": {
+          "source_id": "src-B",
+          "snippet": "freight actual alag se"
+        },
+        "needs_review": true
+      },
+      "freight_basis": {
+        "value": null,
+        "confidence": 0.0,
+        "source": {
+          "source_id": "src-B",
+          "snippet": "freight actual alag se"
+        },
+        "needs_review": true
+      },
+      "gst_rate_pct": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "payment_days": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "language_detected": "other",
+      "overall_confidence": 0.9
+    },
+    {
+      "quote_id": "C",
+      "supplier_name": {
+        "value": "Supplier C",
+        "confidence": 0.5,
+        "source": null,
+        "needs_review": true
+      },
+      "material": {
+        "value": "Polypropylene granules",
+        "confidence": 0.6,
+        "source": {
+          "source_id": "src-C",
+          "snippet": "Rate 63/kg"
+        },
+        "needs_review": true
+      },
+      "grade": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": true
+      },
+      "spec": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "price": {
+        "value": 63,
+        "confidence": 0.95,
+        "source": {
+          "source_id": "src-C",
+          "snippet": "Rate 63/kg"
+        },
+        "needs_review": false
+      },
+      "price_unit": {
+        "value": "kg",
+        "confidence": 0.95,
+        "source": {
+          "source_id": "src-C",
+          "snippet": "Rate 63/kg"
+        },
+        "needs_review": false
+      },
+      "freight": {
+        "value": 2,
+        "confidence": 0.9,
+        "source": {
+          "source_id": "src-C",
+          "snippet": "Freight 2/kg to your gate"
+        },
+        "needs_review": false
+      },
+      "freight_basis": {
+        "value": "per_kg",
+        "confidence": 0.9,
+        "source": {
+          "source_id": "src-C",
+          "snippet": "Freight 2/kg to your gate"
+        },
+        "needs_review": false
+      },
+      "gst_rate_pct": {
+        "value": null,
+        "confidence": 0.0,
+        "source": null,
+        "needs_review": false
+      },
+      "payment_days": {
+        "value": 0,
+        "confidence": 0.9,
+        "source": {
+          "source_id": "src-C",
+          "snippet": "Advance payment"
+        },
+        "needs_review": false
+      },
+      "language_detected": "en",
+      "overall_confidence": 0.9
+    }
+  ],
+  "warnings": []
+}

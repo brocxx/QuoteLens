@@ -1,0 +1,31 @@
+const inrFormatter = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const compactFormatter = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+export function formatINR(value: number): string {
+  if (!Number.isFinite(value)) return "—";
+  return `₹${inrFormatter.format(value)}`;
+}
+
+export function formatINRPerKg(value: number): string {
+  if (!Number.isFinite(value)) return "—";
+  return `₹${inrFormatter.format(value)}/kg`;
+}
+
+export function formatRangePerKg(lo: number, hi: number): string {
+  if (Math.abs(hi - lo) < 0.0001) {
+    return formatINRPerKg(lo);
+  }
+  return `₹${compactFormatter.format(lo)}–₹${compactFormatter.format(hi)}/kg`;
+}
+
+export function formatCompactNumber(value: number): string {
+  if (!Number.isFinite(value)) return "—";
+  return compactFormatter.format(value);
+}
