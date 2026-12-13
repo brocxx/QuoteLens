@@ -199,7 +199,10 @@ export function IntakePage() {
 
             <div className="mt-6 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor="pasted-quotes" className="text-[14px] font-medium text-[var(--ink)]">
+                <label
+                  htmlFor="pasted-quotes"
+                  className="text-[14px] font-medium text-[var(--ink)]"
+                >
                   Paste WhatsApp messages
                 </label>
                 <button
@@ -259,7 +262,11 @@ export function IntakePage() {
                       ) : (
                         <span className="h-4 w-4 rounded-full border border-[var(--hairline)]" />
                       )}
-                      <span className={current ? "text-[var(--ink)] font-medium" : "text-[var(--muted)]"}>
+                      <span
+                        className={
+                          current ? "text-[var(--ink)] font-medium" : "text-[var(--muted)]"
+                        }
+                      >
                         {label}
                       </span>
                     </div>
@@ -280,7 +287,10 @@ export function IntakePage() {
           <h2 className="text-[18px] font-semibold text-[var(--ink)]">Comparison settings</h2>
 
           <div className="space-y-1.5">
-            <label htmlFor="material-label" className="block text-[13px] font-medium text-[var(--muted)]">
+            <label
+              htmlFor="material-label"
+              className="block text-[13px] font-medium text-[var(--muted)]"
+            >
               Material
             </label>
             <input
@@ -293,7 +303,10 @@ export function IntakePage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="order-qty" className="block text-[13px] font-medium text-[var(--muted)]">
+            <label
+              htmlFor="order-qty"
+              className="block text-[13px] font-medium text-[var(--muted)]"
+            >
               Order quantity (kg)
             </label>
             <input
@@ -336,7 +349,10 @@ export function IntakePage() {
 
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="space-y-1.5">
-              <label htmlFor="cost-capital" className="block text-[13px] font-medium text-[var(--muted)]">
+              <label
+                htmlFor="cost-capital"
+                className="block text-[13px] font-medium text-[var(--muted)]"
+              >
                 Cost of capital (%)
               </label>
               <input
@@ -351,7 +367,9 @@ export function IntakePage() {
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-[13px] font-medium text-[var(--muted)]">ITC eligible</span>
+              <span className="block text-[13px] font-medium text-[var(--muted)]">
+                ITC eligible
+              </span>
               <button
                 type="button"
                 role="switch"

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatCompactNumber, formatINR, formatINRPerKg, formatRangePerKg } from "../utils/formatters";
+import {
+  formatCompactNumber,
+  formatINR,
+  formatINRPerKg,
+  formatRangePerKg,
+} from "../utils/formatters";
 
 describe("formatters", () => {
   it("formats INR values with en-IN grouping and two decimals", () => {

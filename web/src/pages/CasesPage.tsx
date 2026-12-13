@@ -55,7 +55,10 @@ export function CasesPage() {
             const targetRoute =
               c.status === "needs_verification" ? `/case/${c.id}/verify` : `/case/${c.id}`;
             return (
-              <Card key={c.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <Card
+                key={c.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {statusChip(c.status)}

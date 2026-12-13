@@ -1,11 +1,4 @@
-import type {
-  AnalyzeRequest,
-  Basis,
-  Interval,
-  Provenance,
-  QuoteInput,
-  Unit,
-} from "../api/types";
+import type { AnalyzeRequest, Basis, Interval, Provenance, QuoteInput, Unit } from "../api/types";
 
 export type IntervalMode = "exact" | "range" | "unknown";
 

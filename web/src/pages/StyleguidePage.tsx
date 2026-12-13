@@ -63,7 +63,11 @@ function PrimitiveShowcase({ title }: { title: string }) {
               <AnimatedNumber value={cost} format={formatINRPerKg} />
             </div>
             <div className="flex items-center gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setCost((c) => Math.max(50, c - 3))}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setCost((c) => Math.max(50, c - 3))}
+              >
                 -₹3
               </Button>
               <Button

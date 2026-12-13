@@ -61,7 +61,11 @@ async function fetchJson<T>(path: string, init: RequestInit): Promise<T> {
           parsed.error.details,
         );
       }
-      throw new ApiClientError("http_error", `Request failed with status ${res.status}`, res.status);
+      throw new ApiClientError(
+        "http_error",
+        `Request failed with status ${res.status}`,
+        res.status,
+      );
     }
     return (await res.json()) as T;
   } catch (err) {

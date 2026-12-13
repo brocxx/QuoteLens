@@ -15,8 +15,7 @@ const variantStyles: Record<ButtonVariant, string> = {
     "bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 border border-transparent shadow-[var(--shadow-sm)]",
   secondary:
     "bg-[var(--surface)] text-[var(--ink)] border border-[var(--hairline)] hover:bg-[var(--surface-2)] shadow-[var(--shadow-sm)]",
-  ghost:
-    "bg-transparent text-[var(--ink)] border border-transparent hover:bg-[var(--surface-2)]",
+  ghost: "bg-transparent text-[var(--ink)] border border-transparent hover:bg-[var(--surface-2)]",
   danger:
     "bg-[var(--danger)] text-white hover:opacity-90 border border-transparent shadow-[var(--shadow-sm)]",
 };
@@ -28,7 +27,16 @@ const sizeStyles: Record<ButtonSize, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", size = "md", loading = false, icon, children, className = "", disabled, ...rest },
+  {
+    variant = "primary",
+    size = "md",
+    loading = false,
+    icon,
+    children,
+    className = "",
+    disabled,
+    ...rest
+  },
   ref,
 ) {
   return (

@@ -12,7 +12,10 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 function getInitialTheme(): ThemePreference {
   const saved = loadTheme();
   if (saved) return saved;
-  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches
+  ) {
     return "dark";
   }
   return "light";

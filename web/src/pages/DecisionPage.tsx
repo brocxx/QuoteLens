@@ -1,4 +1,11 @@
-import { AlertTriangle, CheckCircle2, ClipboardList, Printer, Scale, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ClipboardList,
+  Printer,
+  Scale,
+  ShieldAlert,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { analyze, ApiClientError } from "../api/client";
@@ -163,10 +170,7 @@ export function DecisionPage() {
       });
       showToast(`Quote ${quoteId} marked comparable and recalculated.`, "success");
     } catch (err) {
-      showToast(
-        err instanceof ApiClientError ? err.message : "Could not recalculate.",
-        "error",
-      );
+      showToast(err instanceof ApiClientError ? err.message : "Could not recalculate.", "error");
     } finally {
       setLoading(false);
     }
@@ -211,7 +215,8 @@ export function DecisionPage() {
                 format={formatINRPerKg}
                 className="font-semibold text-[var(--ink)]"
               />{" "}
-              · Basis: <span className="text-[var(--ink)]">{activeResult.basis.replace("_", " ")}</span>
+              · Basis:{" "}
+              <span className="text-[var(--ink)]">{activeResult.basis.replace("_", " ")}</span>
             </p>
           )}
         </div>
@@ -273,10 +278,7 @@ export function DecisionPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             <div className="space-y-4">
-              <OneQuestionCard
-                result={activeResult}
-                onDraftMessage={() => setDraftOpen(true)}
-              />
+              <OneQuestionCard result={activeResult} onDraftMessage={() => setDraftOpen(true)} />
               {draftOpen && record.analyzeResult.clarifications[0] && (
                 <MessageApproval
                   request={record.analyzeRequest}
@@ -334,7 +336,9 @@ export function DecisionPage() {
                   className="py-3 flex flex-wrap items-center justify-between gap-3 text-[14px]"
                 >
                   <div>
-                    <span className="font-medium text-[var(--ink)]">{q.supplier_name} excluded: </span>
+                    <span className="font-medium text-[var(--ink)]">
+                      {q.supplier_name} excluded:{" "}
+                    </span>
                     <span className="text-[var(--muted)]">
                       {q.exclusion_reasons.map(formatExclusionReason).join(", ")}
                     </span>
@@ -355,7 +359,11 @@ export function DecisionPage() {
         </Card>
       )}
 
-      <AuditDrawer open={auditOpen} audit={activeResult.audit} onClose={() => setAuditOpen(false)} />
+      <AuditDrawer
+        open={auditOpen}
+        audit={activeResult.audit}
+        onClose={() => setAuditOpen(false)}
+      />
 
       <SourcePanel
         open={provModal !== null}

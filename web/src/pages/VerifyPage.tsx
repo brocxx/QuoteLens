@@ -37,10 +37,7 @@ const ALL_FIELD_KEYS: FieldKey[] = [
   "payment_days",
 ];
 
-function initIntervalField(
-  field: Field<number>,
-  fallbackRef: string,
-): EditableIntervalField {
+function initIntervalField(field: Field<number>, fallbackRef: string): EditableIntervalField {
   if (field.value === null) {
     return {
       mode: "unknown",
@@ -163,7 +160,9 @@ function IntervalCellEditor({
             <select
               aria-label={`${label} basis`}
               value={basisValue}
-              onChange={(e) => onBasisChange(e.target.value as "per_kg" | "per_tonne" | "per_order")}
+              onChange={(e) =>
+                onBasisChange(e.target.value as "per_kg" | "per_tonne" | "per_order")
+              }
               className="h-8 rounded-[8px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 text-[12px] text-[var(--ink)]"
             >
               <option value="per_kg">/ kg</option>
@@ -306,7 +305,13 @@ export function VerifyPage() {
         } else if (iv.mode === "range") {
           const lo = Number(iv.lo);
           const hi = Number(iv.hi);
-          if (!iv.lo.trim() || !iv.hi.trim() || !Number.isFinite(lo) || !Number.isFinite(hi) || lo > hi) {
+          if (
+            !iv.lo.trim() ||
+            !iv.hi.trim() ||
+            !Number.isFinite(lo) ||
+            !Number.isFinite(hi) ||
+            lo > hi
+          ) {
             return `Range for ${r.supplierName} ${label} must have min <= max.`;
           }
           if (!iv.provenanceRef.trim()) {
@@ -384,8 +389,8 @@ export function VerifyPage() {
             Verify extracted fields
           </h1>
           <p className="text-[15px] text-[var(--muted)] mt-1">
-            Confirm or edit every highlighted field before any calculation runs. Click any source chip
-            to inspect the original snippet.
+            Confirm or edit every highlighted field before any calculation runs. Click any source
+            chip to inspect the original snippet.
           </p>
         </div>
         <Link to="/new">

@@ -22,9 +22,7 @@ const VerifyPage = lazy(() =>
 const DecisionPage = lazy(() =>
   import("./pages/DecisionPage").then((m) => ({ default: m.DecisionPage })),
 );
-const CasesPage = lazy(() =>
-  import("./pages/CasesPage").then((m) => ({ default: m.CasesPage })),
-);
+const CasesPage = lazy(() => import("./pages/CasesPage").then((m) => ({ default: m.CasesPage })));
 const StyleguidePage = lazy(() =>
   import("./pages/StyleguidePage").then((m) => ({ default: m.StyleguidePage })),
 );

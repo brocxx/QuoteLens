@@ -57,9 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               {toast.tone === "error" && (
                 <AlertCircle className="h-4 w-4 shrink-0 text-[var(--danger)]" />
               )}
-              {toast.tone === "info" && (
-                <Info className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-              )}
+              {toast.tone === "info" && <Info className="h-4 w-4 shrink-0 text-[var(--accent)]" />}
               <span className="flex-1 text-[var(--ink)]">{toast.message}</span>
               <button
                 type="button"

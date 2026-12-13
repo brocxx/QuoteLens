@@ -61,11 +61,7 @@ export function KeyboardShortcuts() {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[2px]"
       onClick={() => setHelpOpen(false)}
     >
-      <Card
-        elevated
-        className="w-full max-w-sm space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <Card elevated className="w-full max-w-sm space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-3">
           <h2 className="text-[18px] font-semibold text-[var(--ink)]">Keyboard shortcuts</h2>
           <button

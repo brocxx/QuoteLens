@@ -16,7 +16,9 @@
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 28px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", Inter, system-ui, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", Inter, system-ui,
+    sans-serif;
 }
 
 :root[data-theme="dark"] {

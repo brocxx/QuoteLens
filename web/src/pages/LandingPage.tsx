@@ -142,30 +142,117 @@ function MiniIntervalDemo() {
 function StepIllustration({ kind }: { kind: "read" | "bound" | "ask" }) {
   if (kind === "read") {
     return (
-      <svg viewBox="0 0 64 40" className="h-10 w-16 text-[var(--accent)]" fill="none" aria-hidden="true">
-        <rect x="2" y="4" width="26" height="32" rx="5" stroke="currentColor" strokeWidth="1.75" opacity="0.45" />
-        <path d="M8 13h14M8 20h10M8 27h12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-        <path d="M34 20h10m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="48" y="8" width="14" height="24" rx="4" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.75" />
+      <svg
+        viewBox="0 0 64 40"
+        className="h-10 w-16 text-[var(--accent)]"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect
+          x="2"
+          y="4"
+          width="26"
+          height="32"
+          rx="5"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          opacity="0.45"
+        />
+        <path
+          d="M8 13h14M8 20h10M8 27h12"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+        />
+        <path
+          d="M34 20h10m0 0-4-4m4 4-4 4"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <rect
+          x="48"
+          y="8"
+          width="14"
+          height="24"
+          rx="4"
+          fill="currentColor"
+          fillOpacity="0.14"
+          stroke="currentColor"
+          strokeWidth="1.75"
+        />
       </svg>
     );
   }
   if (kind === "bound") {
     return (
-      <svg viewBox="0 0 64 40" className="h-10 w-16 text-[var(--accent)]" fill="none" aria-hidden="true">
-        <line x1="6" y1="20" x2="58" y2="20" stroke="currentColor" strokeWidth="1.5" opacity="0.3" />
-        <rect x="14" y="13" width="36" height="14" rx="7" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.75" />
+      <svg
+        viewBox="0 0 64 40"
+        className="h-10 w-16 text-[var(--accent)]"
+        fill="none"
+        aria-hidden="true"
+      >
+        <line
+          x1="6"
+          y1="20"
+          x2="58"
+          y2="20"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          opacity="0.3"
+        />
+        <rect
+          x="14"
+          y="13"
+          width="36"
+          height="14"
+          rx="7"
+          fill="currentColor"
+          fillOpacity="0.16"
+          stroke="currentColor"
+          strokeWidth="1.75"
+        />
         <circle cx="14" cy="20" r="3" fill="currentColor" />
         <circle cx="50" cy="20" r="3" fill="currentColor" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 64 40" className="h-10 w-16 text-[var(--accent)]" fill="none" aria-hidden="true">
-      <rect x="6" y="6" width="40" height="24" rx="7" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.75" />
+    <svg
+      viewBox="0 0 64 40"
+      className="h-10 w-16 text-[var(--accent)]"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="6"
+        y="6"
+        width="40"
+        height="24"
+        rx="7"
+        fill="currentColor"
+        fillOpacity="0.12"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
       <path d="M16 15h20M16 21h12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-      <circle cx="52" cy="28" r="6" fill="var(--positive)" fillOpacity="0.2" stroke="var(--positive)" strokeWidth="1.75" />
-      <path d="M49.5 28l1.7 1.7 3.3-3.4" stroke="var(--positive)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <circle
+        cx="52"
+        cy="28"
+        r="6"
+        fill="var(--positive)"
+        fillOpacity="0.2"
+        stroke="var(--positive)"
+        strokeWidth="1.75"
+      />
+      <path
+        d="M49.5 28l1.7 1.7 3.3-3.4"
+        stroke="var(--positive)"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

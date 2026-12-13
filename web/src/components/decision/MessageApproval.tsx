@@ -1,4 +1,12 @@
-import { AlertCircle, Check, CheckCircle2, Copy, ExternalLink, Send, ShieldAlert } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Send,
+  ShieldAlert,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ApiClientError, draft } from "../../api/client";
 import type { AnalyzeRequest, AnalyzeResult, DraftResponse, Lang } from "../../api/types";
@@ -231,8 +239,7 @@ export function MessageApproval({
                 </Button>
               </div>
               <p className="text-[12px] text-[var(--muted)]">
-                QuoteLens never sends messages itself. Copy or open in WhatsApp to send it
-                yourself.
+                QuoteLens never sends messages itself. Copy or open in WhatsApp to send it yourself.
               </p>
             </div>
           )}

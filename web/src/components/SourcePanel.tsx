@@ -39,13 +39,7 @@ function renderHighlightedPreview(text: string, snippet: string) {
   );
 }
 
-export function SourcePanel({
-  open,
-  sourceRef,
-  sources,
-  fieldLabel,
-  onClose,
-}: SourcePanelProps) {
+export function SourcePanel({ open, sourceRef, sources, fieldLabel, onClose }: SourcePanelProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -55,12 +49,19 @@ export function SourcePanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const sourceDoc = sourceRef ? sources.find((s) => s.source_id === sourceRef.source_id) : undefined;
+  const sourceDoc = sourceRef
+    ? sources.find((s) => s.source_id === sourceRef.source_id)
+    : undefined;
 
   return (
     <AnimatePresence>
       {open && sourceRef && (
-        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Source snippet">
+        <div
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Source snippet"
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -30,10 +30,7 @@ export function OneQuestionCard({ result, onDraftMessage }: OneQuestionCardProps
 
   if (!top && result.stable && pick) {
     return (
-      <Card
-        elevated
-        className="border-[var(--positive)]/35 bg-[var(--positive)]/6 space-y-3"
-      >
+      <Card elevated className="border-[var(--positive)]/35 bg-[var(--positive)]/6 space-y-3">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-5 w-5 text-[var(--positive)]" />
           <Chip tone="positive">Decision is stable</Chip>
