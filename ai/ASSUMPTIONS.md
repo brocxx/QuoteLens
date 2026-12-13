@@ -20,10 +20,16 @@ Decisions taken where the brief or the contract left room. Each one is the simpl
    then to the mock. To finish it: paste Lyzr's example request and implement `_call_agent()` exactly
    like it.
 4. **Temperatures.** Extraction and reply parsing 0, explanation 0.1, drafting 0.2.
+4b. **Free-tier quota.** Measured with the real key: the 429 names the quota
+    `GenerateRequestsPerMinutePerProjectPerModel-FreeTier` with value 15 and a `retryDelay` (26 s). It is
+    per minute and per model, so the client counts its own calls per model in a sliding minute (14 allowed),
+    moves to the next model in `GEMINI_FALLBACK_MODELS` before a model is exhausted, and rests a model for
+    the `retryDelay` after a 429. If every model is busy it waits up to 8 s for a slot, then the app uses
+    its offline fallback. The daily quota was never the limit in testing.
 4a. **Timeouts and retries.** Drafts, explanations and reply parsing: 20 s (`AI_TIMEOUT_S`, as briefed),
     then the next provider. Extraction: 60 s (`AI_EXTRACT_TIMEOUT_S`), because the 20 s deadline made
-    Gemini answer HTTP 504 and live extraction silently fall back. HTTP 429/503 are retried once after
-    1.5 s. The web client waits 120 s for `/api/extract`.
+    Gemini answer HTTP 504 and live extraction silently fall back. HTTP 429/500/502/503/504 and timeouts
+    move to the next model instead of retrying the same one. The web client waits 120 s for `/api/extract`.
 
 ## Extraction
 5. **Quintal is not tonne.** The brief says to map "quintal, qtl, ton/tonne/MT -> tonne". A quintal is

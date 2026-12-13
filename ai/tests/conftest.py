@@ -47,6 +47,8 @@ def hermetic_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "AI_MODE": "mock",
         "GEMINI_API_KEY": "",
         "GEMINI_MODEL": "gemini-3.5-flash-lite",
+        "GEMINI_FALLBACK_MODELS": "gemini-3.1-flash-lite,gemini-3.8-flash",
+        "GEMINI_RPM_PER_MODEL": "14",
         "DRAFT_PROVIDER": "mock",
         "LYZR_API_KEY": "",
         "LYZR_AGENT_ID_DRAFT": "",

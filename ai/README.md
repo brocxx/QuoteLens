@@ -68,6 +68,8 @@ per request. Pasted text is split into messages at blank lines and at WhatsApp s
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | must support image/PDF/audio input and JSON schema output; chosen by measured speed and accuracy (see ASSUMPTIONS.md) |
 | `DRAFT_PROVIDER` | `mock` | `lyzr`, `gemini` or `mock` for drafts and explanations |
 | `LYZR_API_KEY`, `LYZR_AGENT_ID_DRAFT`, `LYZR_AGENT_ID_EXPLAIN`, `LYZR_BASE_URL` | empty | from the Lyzr Agent Studio API panel |
+| `GEMINI_FALLBACK_MODELS` | `gemini-3.1-flash-lite,gemini-3.8-flash` | tried in order when the primary model is at its per-minute quota, rate-limited (429) or overloaded (503/504) |
+| `GEMINI_RPM_PER_MODEL` | `14` | requests per minute we allow per model (free tier: 15 per model per minute) |
 | `AI_TIMEOUT_S` | `20` | per draft / explain / reply-parse call; on timeout the next provider is tried |
 | `AI_EXTRACT_TIMEOUT_S` | `60` | per extraction call (whole images, PDFs, audio); HTTP 429/503 are retried once |
 
@@ -95,7 +97,7 @@ ruff check . && ruff format --check .
 mypy quotelens_ai tests eval
 ```
 
-Latest run (2026-12-13, Python 3.11.9, with a real `GEMINI_API_KEY` in `ai/.env`): `172 passed`
+Latest run (2026-12-13, Python 3.11.9, with a real `GEMINI_API_KEY` in `ai/.env`): `181 passed`
 (including the 2 `live` Gemini tests, which are skipped when no key is set), `ruff`: all checks passed,
 `mypy --strict`: no issues in 34 files.
 
