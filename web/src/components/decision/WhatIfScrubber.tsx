@@ -26,11 +26,13 @@ export function WhatIfScrubber({
   );
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const clarLo = clar?.current_interval.lo;
+  const clarHi = clar?.current_interval.hi;
   useEffect(() => {
-    if (clar) {
-      setSliderVal((clar.current_interval.lo + clar.current_interval.hi) / 2);
+    if (clarLo !== undefined && clarHi !== undefined) {
+      setSliderVal((clarLo + clarHi) / 2);
     }
-  }, [clar?.quote_id, clar?.field]);
+  }, [clar?.quote_id, clar?.field, clarLo, clarHi]);
 
   useEffect(() => {
     return () => {
