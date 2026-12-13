@@ -41,3 +41,25 @@ export function providerLabel(provider: "lyzr" | "gemini" | "mock"): string {
       return "Written from a template";
   }
 }
+
+/** Engine exclusion codes in plain words for the owner. */
+export function formatExclusionReason(code: string): string {
+  switch (code) {
+    case "unbounded_price":
+      return "price not stated";
+    case "unbounded_freight":
+      return "freight not stated";
+    case "unbounded_gst":
+      return "GST % not stated";
+    case "unbounded_payment_days":
+      return "payment days not stated";
+    case "incompatible_spec":
+      return "material or grade mismatch";
+    case "underspecified_spec":
+      return "grade missing";
+    case "unit_not_convertible":
+      return "unit not convertible to kg";
+    default:
+      return code.replaceAll("_", " ");
+  }
+}

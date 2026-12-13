@@ -100,6 +100,8 @@ describe("DecisionPage variants", () => {
     expect(screen.getByText(/Fragile pick/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: /Suppliers/i }));
     expect(screen.getAllByText(/Supplier D/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/freight not stated/i)).toBeInTheDocument();
+    // Shown on the cost strip and in the excluded-suppliers list, in plain words both times.
+    expect(screen.getAllByText(/freight not stated/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/unbounded_freight/)).not.toBeInTheDocument();
   });
 });

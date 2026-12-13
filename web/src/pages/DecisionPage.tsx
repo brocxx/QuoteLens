@@ -21,28 +21,9 @@ import { Segmented } from "../components/ui/Segmented";
 import { Skeleton } from "../components/ui/Skeleton";
 import { useToast } from "../components/ui/Toast";
 import { useCases } from "../state/CaseContext";
-import { formatINRPerKg, formatRangePerKg } from "../utils/formatters";
+import { formatExclusionReason, formatINRPerKg, formatRangePerKg } from "../utils/formatters";
 
 type DetailTab = "why" | "suppliers" | "audit" | "history";
-
-function formatExclusionReason(code: string): string {
-  switch (code) {
-    case "unbounded_freight":
-      return "freight not stated";
-    case "unbounded_gst":
-      return "GST % not stated";
-    case "unbounded_payment_days":
-      return "payment days not stated";
-    case "incompatible_spec":
-      return "material or grade mismatch";
-    case "underspecified_spec":
-      return "grade missing";
-    case "unit_not_convertible":
-      return "unit not convertible to kg";
-    default:
-      return code.replaceAll("_", " ");
-  }
-}
 
 export function DecisionPage() {
   const { id } = useParams<{ id: string }>();

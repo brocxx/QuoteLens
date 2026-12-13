@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { FileSearch } from "lucide-react";
 import { memo, useState } from "react";
 import type { AnalyzeResult, Provenance } from "../../api/types";
-import { formatINRPerKg, formatRangePerKg } from "../../utils/formatters";
+import { formatExclusionReason, formatINRPerKg, formatRangePerKg } from "../../utils/formatters";
 import { Card } from "../ui/Card";
 import { Chip } from "../ui/Chip";
 import { Segmented } from "../ui/Segmented";
@@ -217,7 +217,7 @@ export const IntervalStrip = memo(function IntervalStrip({
 
                 {isExcluded && (
                   <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-dashed border-[var(--danger)]/50 text-[12px] text-[var(--muted)]">
-                    Excluded: {c.exclusion_reasons.join(", ")}
+                    Excluded: {c.exclusion_reasons.map(formatExclusionReason).join(", ")}
                   </span>
                 )}
               </button>
