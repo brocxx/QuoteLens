@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Environment & secrets
+.env
+.env.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Local team prompt/guide docs (excluded from repo)
+01_EKANSH_engine_prompt.md
+02_DISHA_frontend_prompt.md
+03_RAKSHA_ai_layer_prompt.md
+04_SETUP_MERGE_and_LYZR_guide.md
