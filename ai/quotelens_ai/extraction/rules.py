@@ -426,6 +426,18 @@ def _choose_price(
         q.notes.append("price has no unit; check whether it is per kg")
 
 
+def canonical_material(text: str) -> str | None:
+    """'PP dana', 'pp granules', 'पीपी दाना' -> 'Polypropylene granules'. None if not a known material.
+
+    The engine compares materials as text, so the same material must always get the same name.
+    """
+    for pattern, with_form, plain in MATERIALS:
+        m = re.search(pattern, text, re.IGNORECASE)
+        if m:
+            return with_form if re.search(GRANULE_WORDS, m.group(0), re.IGNORECASE) else plain
+    return None
+
+
 def _material_grade_spec(q: RawQuote, src: Source, body_start: int) -> None:
     text = src.text or ""
     body = text[body_start:]

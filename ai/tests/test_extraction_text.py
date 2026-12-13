@@ -272,3 +272,45 @@ def test_live_gemini_sample_b() -> None:
     batch = run(SAMPLES, settings)
     assert [q.price.value for q in batch.quotes] == [60, 56, 63]
     assert batch.quotes[1].freight.value is None
+
+
+def test_fake_gemini_unwritten_freight_basis_is_cleared(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
+    text = "Sir rate 59 kilo, transport 2 rs"
+    q = raw_quote(
+        price=raw_field(59, "src-A", "Sir rate 59 kilo", 0.9),
+        price_unit=raw_field("kg", "src-A", "Sir rate 59 kilo", 0.9),
+        freight=raw_field(2, "src-A", "transport 2 rs", 0.9),
+        freight_basis=raw_field("per_kg", "src-A", "transport 2 rs", 0.9),  # inferred, not written
+    )
+    fake_llm([{"transcripts": [], "quotes": [q]}])
+    got = extract(_registry(text), [], live_settings()).quotes[0]
+    assert got.freight.value == 2
+    assert got.freight_basis.value is None and got.freight_basis.needs_review
+
+
+def test_model_finding_nothing_falls_back_to_offline_reading(
+    fake_llm: Callable[[list[Any]], FakeLLM],
+) -> None:
+    fake_llm([{"transcripts": [], "quotes": []}])
+    batch = extract(_registry("PP 56"), [], live_settings())
+    assert batch.quotes[0].price.value == 56 and batch.quotes[0].price.needs_review
+    assert any("offline parser" in w for w in batch.warnings)
+
+
+def test_material_names_are_canonical_for_the_engine(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
+    """The engine compares material text exactly, so 'PP granules' and 'PP dana' must match."""
+    qa = raw_quote(
+        material=raw_field("PP granules", "src-A", "PP granules", 0.8),
+        price=raw_field(60, "src-A", "PP granules 60/kg", 0.95),
+        price_unit=raw_field("kg", "src-A", "PP granules 60/kg", 0.95),
+    )
+    qb = raw_quote(
+        material=raw_field("PP dana", "src-B", "PP dana", 0.8),
+        price=raw_field(56, "src-B", "PP dana 56 rs kg", 0.95),
+        price_unit=raw_field("kg", "src-B", "PP dana 56 rs kg", 0.95),
+    )
+    fake_llm([{"transcripts": [], "quotes": [qa, qb]}])
+    batch = extract(_registry(f"{SAMPLE_A}\n\n{SAMPLE_B}"), [], live_settings())
+    assert [q.material.value for q in batch.quotes] == ["Polypropylene granules"] * 2
+    assert batch.quotes[1].material.source is not None
+    assert batch.quotes[1].material.source.snippet == "PP dana"

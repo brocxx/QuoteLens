@@ -29,6 +29,7 @@ from quotelens_ai.extraction.rules import (
     ON_DELIVERY_WORDS,
     PRICE_UNITS,
     UNIT_NUM_RE,
+    canonical_material,
     has_word,
     parse_text_sources,
 )
@@ -85,7 +86,7 @@ def extract(registry: SourceRegistry, hint_languages: list[str], settings: Setti
 
     if settings.live:
         try:
-            client = gemini_client.make_client(settings)
+            client = gemini_client.make_client(settings, settings.ai_extract_timeout_s)
             raw = _call_model(client, registry.sources, hint_languages)
         except NotConfigured:
             warnings.append(
@@ -115,6 +116,13 @@ def extract(registry: SourceRegistry, hint_languages: list[str], settings: Setti
                 warnings.append(f"{s.source_id} ({s.filename}): not read in offline mode.")
 
     quotes = finalize(raw, registry, warnings)
+    if not quotes and readable and settings.live:
+        # The model saw no quote ("PP 56" looks too bare to it). Show what the offline parser finds,
+        # flagged, rather than telling the owner there is nothing.
+        fallback = parse_text_sources(readable, warnings)
+        if fallback.quotes:
+            warnings.append("The AI found no clear quote; showing the offline parser's reading. Check it.")
+            quotes = finalize(fallback, registry, warnings)
     if not quotes:
         raise AIError(
             422,
@@ -182,6 +190,18 @@ def norm_unit(value: str | None) -> str | None:
     key = value.strip().casefold()
     key = re.sub(r"^(?:per|/|rs\s*/)\s*", "", key).strip()
     return UNIT_ALIASES.get(key) if key not in ("g", "kg", "quintal", "tonne", "metre", "piece") else key
+
+
+_BASIS_EVIDENCE = {
+    "per_kg": r"kgs?|kilo|किलो|ಕೆಜಿ|ಕಿಲೋ|included|including|incl|inclusive|free|शामिल|फ्री|ಸೇರಿ|ಉಚಿತ",
+    "per_tonne": r"tonnes?|tons?|mt|टन|ಟನ್",
+    "per_order": r"truck|trip|load|order|lump\s?sum|total|gaadi|vehicle|lorry|गाड़ी|ಲೋಡ್",
+}
+
+
+def basis_written_in(basis: str, snippet: str) -> bool:
+    pattern = r"(?<![a-z])(?:" + _BASIS_EVIDENCE[basis] + r")(?![a-z])"
+    return re.search(pattern, snippet.casefold()) is not None
 
 
 def norm_basis(value: str | None) -> str | None:
@@ -284,11 +304,24 @@ def _finalize_quote(qid: str, rq: RawQuote, chk: _Checker, registry: SourceRegis
                 )
                 review = True
             value = normalised
+        elif name == "material" and isinstance(value, str):
+            # One name per material, whatever words the supplier used ("PP dana" = PP granules).
+            value = (
+                canonical_material(value)
+                or (canonical_material(source.snippet) if source is not None else None)
+                or value
+            )
         elif name == "freight_basis":
             normalised = norm_basis(value)
             if value is not None and normalised is None:
                 review = True
             value = normalised
+            if value is not None and source is not None and not basis_written_in(value, source.snippet):
+                # E1: "transport 2 rs" states no basis; per kg would be a guess.
+                chk.warnings.append(
+                    f"Quote {qid}: freight basis is not written in the text; please choose it."
+                )
+                value, review = None, True
 
         if value is not None and source is None and name != "supplier_name":
             # A value with no verifiable evidence is never presented as reliable.
