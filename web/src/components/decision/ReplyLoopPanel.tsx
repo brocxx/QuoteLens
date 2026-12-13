@@ -43,6 +43,7 @@ export function ReplyLoopPanel({
         reply_text: replyText.trim(),
         pending: { quote_id: clarification.quote_id, field: clarification.field },
       });
+      setParsed(null);
       setParsed(res);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Could not parse reply.");
@@ -147,8 +148,21 @@ export function ReplyLoopPanel({
               </span>
               {firstUpdate.freight_basis ? ` (${firstUpdate.freight_basis.replace("_", " ")})` : ""}
             </span>
-            <Chip tone="positive">Confidence {Math.round(firstUpdate.confidence * 100)}%</Chip>
+            <Chip tone={firstUpdate.needs_review ? "caution" : "positive"}>
+              {firstUpdate.needs_review ? "Check this · " : ""}Confidence{" "}
+              {Math.round(firstUpdate.confidence * 100)}%
+            </Chip>
           </div>
+
+          {(firstUpdate.needs_review || parsed?.note) && (
+            <p className="flex items-start gap-1.5 text-[13px] text-[var(--caution)]">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                {parsed?.note ?? "This reading is uncertain."} Compare it with the reply before you
+                confirm.
+              </span>
+            </p>
+          )}
 
           <p className="text-[13px] text-[var(--muted)]">
             Verbatim snippet:{" "}

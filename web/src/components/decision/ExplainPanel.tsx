@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { Chip } from "../ui/Chip";
 import { Skeleton } from "../ui/Skeleton";
+import { providerLabel } from "../../utils/formatters";
 
 const LANGS: { value: Lang; label: string }[] = [
   { value: "en", label: "English" },
@@ -42,7 +43,9 @@ export function ExplainPanel({ result }: { result: AnalyzeResult }) {
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
           <h2 className="text-[18px] font-semibold text-[var(--ink)]">Explain in plain words</h2>
-          {data && <Chip tone="neutral">via {data.provider}</Chip>}
+          {data && data.guardrail.passed && (
+            <Chip tone="neutral">{providerLabel(data.provider)}</Chip>
+          )}
         </div>
 
         <div className="flex items-center gap-1 rounded-[10px] bg-[var(--surface-2)] p-1 border border-[var(--hairline)]">
@@ -83,7 +86,22 @@ export function ExplainPanel({ result }: { result: AnalyzeResult }) {
         </div>
       )}
 
-      {data && !loading && !error && (
+      {data && !loading && !error && !data.guardrail.passed && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--caution)]/35 bg-[var(--caution)]/8 px-4 py-3 text-[13px] text-[var(--ink)]"
+        >
+          <span>
+            The explanation was held back because it failed the number check (every number must come
+            from the calculation). The figures above are correct.
+          </span>
+          <Button size="sm" variant="secondary" onClick={() => void loadExplanation()}>
+            Try again
+          </Button>
+        </div>
+      )}
+
+      {data && !loading && !error && data.guardrail.passed && (
         <div className="space-y-3">
           <p className="text-[16px] font-medium text-[var(--ink)]">{data.headline}</p>
           <ul className="space-y-1.5 list-disc pl-5 text-[14px] leading-[22px] text-[var(--muted)]">

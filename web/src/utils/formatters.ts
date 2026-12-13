@@ -29,3 +29,15 @@ export function formatCompactNumber(value: number): string {
   if (!Number.isFinite(value)) return "—";
   return compactFormatter.format(value);
 }
+
+/** Honest caption for who wrote a draft or explanation (the backend reports what it really used). */
+export function providerLabel(provider: "lyzr" | "gemini" | "mock"): string {
+  switch (provider) {
+    case "lyzr":
+      return "Drafted by Lyzr agent";
+    case "gemini":
+      return "Drafted by Gemini";
+    case "mock":
+      return "Written from a template";
+  }
+}

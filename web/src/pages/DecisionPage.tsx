@@ -312,7 +312,8 @@ export function DecisionPage() {
             <div className="space-y-6">
               <RegretBars result={activeResult} />
               <DecisionTimeline rounds={record.rounds} />
-              <ExplainPanel result={activeResult} />
+              {/* Explains the saved result, not what-if simulations: no model call per slider move. */}
+              <ExplainPanel result={record.analyzeResult} />
             </div>
           </div>
         </div>
