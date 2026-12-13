@@ -1,0 +1,248 @@
+{
+  "request_id": "demo-001",
+  "basis": "net_cost",
+  "currency": "INR",
+  "unit": "per_kg",
+  "comparability": [
+    {
+      "quote_id": "A",
+      "status": "comparable",
+      "reasons": []
+    },
+    {
+      "quote_id": "B",
+      "status": "comparable",
+      "reasons": []
+    },
+    {
+      "quote_id": "C",
+      "status": "comparable",
+      "reasons": []
+    }
+  ],
+  "costs": [
+    {
+      "quote_id": "A",
+      "supplier_name": "Supplier A",
+      "status": "dominated",
+      "cost": {
+        "lo": 66,
+        "hi": 66
+      },
+      "at_lo": {
+        "price": 60,
+        "freight": 6,
+        "tax_effect": 0,
+        "terms_effect": 0
+      },
+      "at_hi": {
+        "price": 60,
+        "freight": 6,
+        "tax_effect": 0,
+        "terms_effect": 0
+      },
+      "views": {
+        "cash_outflow": null,
+        "net_cost": {
+          "lo": 66,
+          "hi": 66
+        },
+        "financing_adjusted": null
+      },
+      "dominated_by": "C",
+      "max_regret": 1,
+      "exclusion_reasons": [],
+      "inputs_used": [
+        {
+          "field": "price",
+          "lo": 60,
+          "hi": 60,
+          "provenance": {
+            "kind": "document",
+            "ref": "src-A",
+            "snippet": "PP granules 60/kg"
+          }
+        },
+        {
+          "field": "freight",
+          "lo": 6,
+          "hi": 6,
+          "provenance": {
+            "kind": "document",
+            "ref": "src-A",
+            "snippet": "transport 6/kg extra"
+          }
+        }
+      ]
+    },
+    {
+      "quote_id": "B",
+      "supplier_name": "Supplier B",
+      "status": "dominated",
+      "cost": {
+        "lo": 68,
+        "hi": 68
+      },
+      "at_lo": {
+        "price": 56,
+        "freight": 12,
+        "tax_effect": 0,
+        "terms_effect": 0
+      },
+      "at_hi": {
+        "price": 56,
+        "freight": 12,
+        "tax_effect": 0,
+        "terms_effect": 0
+      },
+      "views": {
+        "cash_outflow": null,
+        "net_cost": {
+          "lo": 68,
+          "hi": 68
+        },
+        "financing_adjusted": null
+      },
+      "dominated_by": "C",
+      "max_regret": 3,
+      "exclusion_reasons": [],
+      "inputs_used": [
+        {
+          "field": "price",
+          "lo": 56,
+          "hi": 56,
+          "provenance": {
+            "kind": "document",
+            "ref": "src-B",
+            "snippet": "PP dana 56 rs kg"
+          }
+        },
+        {
+          "field": "freight",
+          "lo": 12,
+          "hi": 12,
+          "provenance": {
+            "kind": "document",
+            "ref": "reply-1",
+            "snippet": "freight 12 per kg"
+          }
+        }
+      ]
+    },
+    {
+      "quote_id": "C",
+      "supplier_name": "Supplier C",
+      "status": "candidate",
+      "cost": {
+        "lo": 65,
+        "hi": 65
+      },
+      "at_lo": {
+        "price": 63,
+        "freight": 2,
+        "tax_effect": 0,
+        "terms_effect": 0
+      },
+      "at_hi": {
+        "price": 63,
+        "freight": 2,
+        "tax_effect": 0,
+        "terms_effect": 0
+      },
+      "views": {
+        "cash_outflow": null,
+        "net_cost": {
+          "lo": 65,
+          "hi": 65
+        },
+        "financing_adjusted": null
+      },
+      "dominated_by": null,
+      "max_regret": 0,
+      "exclusion_reasons": [],
+      "inputs_used": [
+        {
+          "field": "price",
+          "lo": 63,
+          "hi": 63,
+          "provenance": {
+            "kind": "document",
+            "ref": "src-C",
+            "snippet": "Rate 63/kg"
+          }
+        },
+        {
+          "field": "freight",
+          "lo": 2,
+          "hi": 2,
+          "provenance": {
+            "kind": "document",
+            "ref": "src-C",
+            "snippet": "Freight 2/kg to your gate"
+          }
+        }
+      ]
+    }
+  ],
+  "interim_pick": {
+    "quote_id": "C",
+    "supplier_name": "Supplier C",
+    "max_regret": 0,
+    "tied_with": [],
+    "tie_note": null
+  },
+  "clarifications": [],
+  "sensitivity": {
+    "widen_pct": 20,
+    "picks_under_widening": [
+      {
+        "label": "as stated",
+        "quote_id": "C"
+      },
+      {
+        "label": "bounds widened 20%",
+        "quote_id": "C"
+      }
+    ],
+    "pick_stable": true,
+    "fragile": false
+  },
+  "ties": [],
+  "stable": true,
+  "unbounded_unknowns": [],
+  "audit": [
+    {
+      "step": "normalise",
+      "detail": "All prices already per kg. No conversion applied."
+    },
+    {
+      "step": "comparability",
+      "detail": "Baseline grade Homopolymer. A, B, C comparable."
+    },
+    {
+      "step": "landed_cost",
+      "detail": "basis=net_cost, itc_eligible=true: cost = price + freight. A 66, B 68, C 65."
+    },
+    {
+      "step": "dominance",
+      "detail": "A lo 66 > C hi 65 and B lo 68 > C hi 65: A and B dominated by C."
+    },
+    {
+      "step": "regret",
+      "detail": "max_regret: A 1, B 3, C 0."
+    },
+    {
+      "step": "pick",
+      "detail": "C has the lowest max_regret (0)."
+    },
+    {
+      "step": "clarification",
+      "detail": "No uncertain intervals remain. Decision is stable."
+    },
+    {
+      "step": "sensitivity",
+      "detail": "No non-exact intervals to widen. Pick remains C."
+    }
+  ],
+  "warnings": []
+}

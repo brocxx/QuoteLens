@@ -1,0 +1,1068 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "QuoteLens Engine",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health/engine": {
+      "get": {
+        "summary": "Health Engine",
+        "description": "Health check for the deterministic engine.",
+        "operationId": "health_engine_api_health_engine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Engine Api Health Engine Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyze": {
+      "post": {
+        "summary": "Analyze Endpoint",
+        "description": "Run deterministic landed-cost and interval-regret analysis.",
+        "operationId": "analyze_endpoint_api_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal engine error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "material_label": {
+            "type": "string",
+            "title": "Material Label"
+          },
+          "order_qty_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Order Qty Kg"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "cash_outflow",
+              "net_cost",
+              "financing_adjusted"
+            ],
+            "title": "Basis",
+            "default": "net_cost"
+          },
+          "required_grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Grade"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/OwnerProfile"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Quotes"
+          },
+          "sensitivity_widen_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Sensitivity Widen Pct",
+            "default": "20"
+          },
+          "tie_epsilon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Tie Epsilon",
+            "default": "0.005"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "material_label",
+          "order_qty_kg",
+          "owner",
+          "quotes"
+        ],
+        "title": "AnalyzeRequest"
+      },
+      "AnalyzeResult": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "cash_outflow",
+              "net_cost",
+              "financing_adjusted"
+            ],
+            "title": "Basis"
+          },
+          "currency": {
+            "type": "string",
+            "const": "INR",
+            "title": "Currency",
+            "default": "INR"
+          },
+          "unit": {
+            "type": "string",
+            "const": "per_kg",
+            "title": "Unit",
+            "default": "per_kg"
+          },
+          "comparability": {
+            "items": {
+              "$ref": "#/components/schemas/ComparabilityItem"
+            },
+            "type": "array",
+            "title": "Comparability"
+          },
+          "costs": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteCost"
+            },
+            "type": "array",
+            "title": "Costs"
+          },
+          "interim_pick": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterimPick"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clarifications": {
+            "items": {
+              "$ref": "#/components/schemas/Clarification"
+            },
+            "type": "array",
+            "title": "Clarifications"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/Sensitivity"
+          },
+          "ties": {
+            "items": {
+              "$ref": "#/components/schemas/TieGroup"
+            },
+            "type": "array",
+            "title": "Ties"
+          },
+          "stable": {
+            "type": "boolean",
+            "title": "Stable"
+          },
+          "unbounded_unknowns": {
+            "items": {
+              "$ref": "#/components/schemas/UnboundedUnknown"
+            },
+            "type": "array",
+            "title": "Unbounded Unknowns"
+          },
+          "audit": {
+            "items": {
+              "$ref": "#/components/schemas/AuditStep"
+            },
+            "type": "array",
+            "title": "Audit"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "basis",
+          "comparability",
+          "costs",
+          "clarifications",
+          "sensitivity",
+          "ties",
+          "stable",
+          "unbounded_unknowns",
+          "audit",
+          "warnings"
+        ],
+        "title": "AnalyzeResult"
+      },
+      "ApiError": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorDetail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ApiError"
+      },
+      "ApiErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiErrorDetail"
+      },
+      "AuditStep": {
+        "properties": {
+          "step": {
+            "type": "string",
+            "title": "Step"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "step",
+          "detail"
+        ],
+        "title": "AuditStep"
+      },
+      "Clarification": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "price",
+              "freight",
+              "gst_rate_pct",
+              "payment_days"
+            ],
+            "title": "Field"
+          },
+          "current_interval": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "residual_regret_if_resolved": {
+            "type": "number",
+            "title": "Residual Regret If Resolved"
+          },
+          "regret_reduction": {
+            "type": "number",
+            "title": "Regret Reduction"
+          },
+          "flip_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flip Threshold"
+          },
+          "flip_note": {
+            "type": "string",
+            "title": "Flip Note"
+          },
+          "decision_changes": {
+            "type": "boolean",
+            "title": "Decision Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "quote_id",
+          "supplier_name",
+          "field",
+          "current_interval",
+          "residual_regret_if_resolved",
+          "regret_reduction",
+          "flip_note",
+          "decision_changes"
+        ],
+        "title": "Clarification"
+      },
+      "ComparabilityItem": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "comparable",
+              "incompatible",
+              "underspecified"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "status",
+          "reasons"
+        ],
+        "title": "ComparabilityItem"
+      },
+      "Components": {
+        "properties": {
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "freight": {
+            "type": "number",
+            "title": "Freight"
+          },
+          "tax_effect": {
+            "type": "number",
+            "title": "Tax Effect"
+          },
+          "terms_effect": {
+            "type": "number",
+            "title": "Terms Effect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "freight",
+          "tax_effect",
+          "terms_effect"
+        ],
+        "title": "Components"
+      },
+      "CostViews": {
+        "properties": {
+          "cash_outflow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "net_cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "financing_adjusted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CostViews"
+      },
+      "FreightInput": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Interval"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "per_kg",
+              "per_tonne",
+              "per_order"
+            ],
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "basis"
+        ],
+        "title": "FreightInput"
+      },
+      "InputUsed": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "price",
+              "freight",
+              "gst_rate_pct",
+              "payment_days"
+            ],
+            "title": "Field"
+          },
+          "lo": {
+            "type": "number",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "number",
+            "title": "Hi"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "lo",
+          "hi",
+          "provenance"
+        ],
+        "title": "InputUsed"
+      },
+      "InterimPick": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "max_regret": {
+            "type": "number",
+            "title": "Max Regret"
+          },
+          "tied_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tied With"
+          },
+          "tie_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tie Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "supplier_name",
+          "max_regret",
+          "tied_with"
+        ],
+        "title": "InterimPick"
+      },
+      "Interval": {
+        "properties": {
+          "lo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Lo"
+          },
+          "hi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Hi"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lo",
+          "hi",
+          "provenance"
+        ],
+        "title": "Interval"
+      },
+      "OwnerProfile": {
+        "properties": {
+          "cost_of_capital_pct_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cost Of Capital Pct Annual"
+          },
+          "itc_eligible": {
+            "type": "boolean",
+            "title": "Itc Eligible"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cost_of_capital_pct_annual",
+          "itc_eligible"
+        ],
+        "title": "OwnerProfile"
+      },
+      "PriceInput": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Interval"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "quintal",
+              "tonne",
+              "metre",
+              "piece"
+            ],
+            "title": "Unit"
+          },
+          "kg_per_unit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Per Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "unit"
+        ],
+        "title": "PriceInput"
+      },
+      "Provenance": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "document",
+              "past_invoice",
+              "rate_card",
+              "owner_input"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "title": "Provenance"
+      },
+      "QuoteCost": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "dominated",
+              "excluded"
+            ],
+            "title": "Status"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at_lo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Components"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at_hi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Components"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "views": {
+            "$ref": "#/components/schemas/CostViews"
+          },
+          "dominated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dominated By"
+          },
+          "max_regret": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Regret"
+          },
+          "exclusion_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exclusion Reasons"
+          },
+          "inputs_used": {
+            "items": {
+              "$ref": "#/components/schemas/InputUsed"
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "supplier_name",
+          "status",
+          "views",
+          "exclusion_reasons",
+          "inputs_used"
+        ],
+        "title": "QuoteCost"
+      },
+      "QuoteInput": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Quote Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec"
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceInput"
+          },
+          "freight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FreightInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gst_rate_pct": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_days": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparability_override": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "comparable"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparability Override"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "supplier_name",
+          "material",
+          "price"
+        ],
+        "title": "QuoteInput"
+      },
+      "Range": {
+        "properties": {
+          "lo": {
+            "type": "number",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "number",
+            "title": "Hi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lo",
+          "hi"
+        ],
+        "title": "Range"
+      },
+      "Sensitivity": {
+        "properties": {
+          "widen_pct": {
+            "type": "number",
+            "title": "Widen Pct"
+          },
+          "picks_under_widening": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityPick"
+            },
+            "type": "array",
+            "title": "Picks Under Widening"
+          },
+          "pick_stable": {
+            "type": "boolean",
+            "title": "Pick Stable"
+          },
+          "fragile": {
+            "type": "boolean",
+            "title": "Fragile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "widen_pct",
+          "picks_under_widening",
+          "pick_stable",
+          "fragile"
+        ],
+        "title": "Sensitivity"
+      },
+      "SensitivityPick": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "SensitivityPick"
+      },
+      "TieGroup": {
+        "properties": {
+          "quote_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Quote Ids"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_ids",
+          "note"
+        ],
+        "title": "TieGroup"
+      },
+      "UnboundedUnknown": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "field",
+          "reason"
+        ],
+        "title": "UnboundedUnknown"
+      }
+    }
+  }
+}
