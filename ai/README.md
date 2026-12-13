@@ -71,7 +71,7 @@ per request. Pasted text is split into messages at blank lines and at WhatsApp s
 | `GEMINI_FALLBACK_MODELS` | `gemini-3.1-flash-lite,gemini-3.8-flash` | tried in order when the primary model is at its per-minute quota, rate-limited (429) or overloaded (503/504) |
 | `GEMINI_RPM_PER_MODEL` | `14` | requests per minute we allow per model (free tier: 15 per model per minute) |
 | `AI_TIMEOUT_S` | `20` | per draft / explain / reply-parse call; on timeout the next provider is tried |
-| `AI_EXTRACT_TIMEOUT_S` | `60` | per extraction call (whole images, PDFs, audio); HTTP 429/503 are retried once |
+| `AI_EXTRACT_TIMEOUT_S` | `60` | per extraction call (whole images, PDFs, audio); busy or failing models hand over to the next one |
 
 ## Switching providers
 
