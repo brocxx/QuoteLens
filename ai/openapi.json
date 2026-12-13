@@ -1,0 +1,1107 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "QuoteLens AI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health/ai": {
+      "get": {
+        "summary": "Health Ai",
+        "operationId": "health_ai_api_health_ai_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Ai Api Health Ai Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/extract": {
+      "post": {
+        "summary": "Extract Endpoint",
+        "operationId": "extract_endpoint_api_extract_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "files[]": {
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "type": "array",
+                    "description": "Images, PDFs, audio or text (10 MB each). 'files' also works."
+                  },
+                  "pasted_text": {
+                    "type": "string",
+                    "description": "Pasted WhatsApp messages, split by blank lines or sender labels."
+                  },
+                  "hint_languages": {
+                    "type": "string",
+                    "description": "Comma-separated: en,hi,kn"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractedBatch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "File too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported file type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Extraction failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parse-reply": {
+      "post": {
+        "summary": "Parse Reply Endpoint",
+        "operationId": "parse_reply_endpoint_api_parse_reply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseReplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseReplyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/draft": {
+      "post": {
+        "summary": "Draft Endpoint",
+        "operationId": "draft_endpoint_api_draft_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/explain": {
+      "post": {
+        "summary": "Explain Endpoint",
+        "operationId": "explain_endpoint_api_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeResult": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "cash_outflow",
+              "net_cost",
+              "financing_adjusted"
+            ],
+            "title": "Basis"
+          },
+          "currency": {
+            "type": "string",
+            "const": "INR",
+            "title": "Currency"
+          },
+          "unit": {
+            "type": "string",
+            "const": "per_kg",
+            "title": "Unit"
+          },
+          "comparability": {
+            "items": {
+              "$ref": "#/components/schemas/ComparabilityItem"
+            },
+            "type": "array",
+            "title": "Comparability"
+          },
+          "costs": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteCost"
+            },
+            "type": "array",
+            "title": "Costs"
+          },
+          "interim_pick": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterimPick"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clarifications": {
+            "items": {
+              "$ref": "#/components/schemas/Clarification"
+            },
+            "type": "array",
+            "title": "Clarifications"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/Sensitivity"
+          },
+          "ties": {
+            "items": {
+              "$ref": "#/components/schemas/TieGroup"
+            },
+            "type": "array",
+            "title": "Ties"
+          },
+          "stable": {
+            "type": "boolean",
+            "title": "Stable"
+          },
+          "unbounded_unknowns": {
+            "items": {
+              "$ref": "#/components/schemas/UnboundedUnknown"
+            },
+            "type": "array",
+            "title": "Unbounded Unknowns"
+          },
+          "audit": {
+            "items": {
+              "$ref": "#/components/schemas/AuditStep"
+            },
+            "type": "array",
+            "title": "Audit"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "basis",
+          "currency",
+          "unit",
+          "comparability",
+          "costs",
+          "interim_pick",
+          "clarifications",
+          "sensitivity",
+          "ties",
+          "stable",
+          "unbounded_unknowns",
+          "audit",
+          "warnings"
+        ],
+        "title": "AnalyzeResult"
+      },
+      "ApiError": {},
+      "ApiErrorDetail": {},
+      "AuditStep": {
+        "properties": {
+          "step": {
+            "type": "string",
+            "title": "Step"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "step",
+          "detail"
+        ],
+        "title": "AuditStep"
+      },
+      "Clarification": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "price",
+              "freight",
+              "gst_rate_pct",
+              "payment_days"
+            ],
+            "title": "Field"
+          },
+          "current_interval": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "residual_regret_if_resolved": {
+            "type": "number",
+            "title": "Residual Regret If Resolved"
+          },
+          "regret_reduction": {
+            "type": "number",
+            "title": "Regret Reduction"
+          },
+          "flip_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flip Threshold"
+          },
+          "flip_note": {
+            "type": "string",
+            "title": "Flip Note"
+          },
+          "decision_changes": {
+            "type": "boolean",
+            "title": "Decision Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "quote_id",
+          "supplier_name",
+          "field",
+          "current_interval",
+          "residual_regret_if_resolved",
+          "regret_reduction",
+          "flip_threshold",
+          "flip_note",
+          "decision_changes"
+        ],
+        "title": "Clarification"
+      },
+      "ComparabilityItem": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "comparable",
+              "incompatible",
+              "underspecified"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "status",
+          "reasons"
+        ],
+        "title": "ComparabilityItem"
+      },
+      "Components": {
+        "properties": {
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "freight": {
+            "type": "number",
+            "title": "Freight"
+          },
+          "tax_effect": {
+            "type": "number",
+            "title": "Tax Effect"
+          },
+          "terms_effect": {
+            "type": "number",
+            "title": "Terms Effect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "freight",
+          "tax_effect",
+          "terms_effect"
+        ],
+        "title": "Components"
+      },
+      "CostViews": {
+        "properties": {
+          "cash_outflow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "net_cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "financing_adjusted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cash_outflow",
+          "net_cost",
+          "financing_adjusted"
+        ],
+        "title": "CostViews"
+      },
+      "DraftRequest": {
+        "properties": {
+          "clarification": {
+            "$ref": "#/components/schemas/Clarification"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierInfo"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "material_label": {
+            "type": "string",
+            "title": "Material Label"
+          },
+          "supplier_quoted_figures": {
+            "items": {
+              "$ref": "#/components/schemas/QuotedFigure"
+            },
+            "type": "array",
+            "title": "Supplier Quoted Figures"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clarification",
+          "supplier",
+          "owner_name",
+          "material_label",
+          "supplier_quoted_figures"
+        ],
+        "title": "DraftRequest"
+      },
+      "DraftResponse": {},
+      "ExplainRequest": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/AnalyzeResult"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "kn"
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result",
+          "language"
+        ],
+        "title": "ExplainRequest"
+      },
+      "ExplainResponse": {},
+      "ExtractField_Annotated_float__PlainSerializer__": {},
+      "ExtractField_Literal__g____kg____quintal____tonne____metre____piece___": {},
+      "ExtractField_Literal__per_kg____per_tonne____per_order___": {},
+      "ExtractField_str_": {},
+      "ExtractedBatch": {},
+      "ExtractedQuote": {},
+      "GuardrailResult": {},
+      "InputUsed": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "price",
+              "freight",
+              "gst_rate_pct",
+              "payment_days"
+            ],
+            "title": "Field"
+          },
+          "lo": {
+            "type": "number",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "number",
+            "title": "Hi"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "lo",
+          "hi",
+          "provenance"
+        ],
+        "title": "InputUsed"
+      },
+      "InterimPick": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "max_regret": {
+            "type": "number",
+            "title": "Max Regret"
+          },
+          "tied_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tied With"
+          },
+          "tie_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tie Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "supplier_name",
+          "max_regret",
+          "tied_with",
+          "tie_note"
+        ],
+        "title": "InterimPick"
+      },
+      "ParseReplyRequest": {
+        "properties": {
+          "reply_text": {
+            "type": "string",
+            "title": "Reply Text"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/PendingField"
+          },
+          "supplier_language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "hi",
+                  "kn"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reply_text",
+          "pending"
+        ],
+        "title": "ParseReplyRequest"
+      },
+      "ParseReplyResponse": {},
+      "PendingField": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "price",
+              "freight",
+              "gst_rate_pct",
+              "payment_days"
+            ],
+            "title": "Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "field"
+        ],
+        "title": "PendingField"
+      },
+      "Provenance": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "document",
+              "past_invoice",
+              "rate_card",
+              "owner_input"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "title": "Provenance"
+      },
+      "QuoteCost": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "dominated",
+              "excluded"
+            ],
+            "title": "Status"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at_lo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Components"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at_hi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Components"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "views": {
+            "$ref": "#/components/schemas/CostViews"
+          },
+          "dominated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dominated By"
+          },
+          "max_regret": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Regret"
+          },
+          "exclusion_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exclusion Reasons"
+          },
+          "inputs_used": {
+            "items": {
+              "$ref": "#/components/schemas/InputUsed"
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "supplier_name",
+          "status",
+          "cost",
+          "at_lo",
+          "at_hi",
+          "views",
+          "dominated_by",
+          "max_regret",
+          "exclusion_reasons",
+          "inputs_used"
+        ],
+        "title": "QuoteCost"
+      },
+      "QuotedFigure": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "QuotedFigure"
+      },
+      "Range": {
+        "properties": {
+          "lo": {
+            "type": "number",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "number",
+            "title": "Hi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lo",
+          "hi"
+        ],
+        "title": "Range"
+      },
+      "ReplyUpdate": {},
+      "Sensitivity": {
+        "properties": {
+          "widen_pct": {
+            "type": "number",
+            "title": "Widen Pct"
+          },
+          "picks_under_widening": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityPick"
+            },
+            "type": "array",
+            "title": "Picks Under Widening"
+          },
+          "pick_stable": {
+            "type": "boolean",
+            "title": "Pick Stable"
+          },
+          "fragile": {
+            "type": "boolean",
+            "title": "Fragile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "widen_pct",
+          "picks_under_widening",
+          "pick_stable",
+          "fragile"
+        ],
+        "title": "Sensitivity"
+      },
+      "SensitivityPick": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "quote_id"
+        ],
+        "title": "SensitivityPick"
+      },
+      "SourceInfo": {},
+      "SourceRef": {},
+      "SupplierInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "preferred_language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "kn"
+            ],
+            "title": "Preferred Language"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "preferred_language"
+        ],
+        "title": "SupplierInfo"
+      },
+      "TieGroup": {
+        "properties": {
+          "quote_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Quote Ids"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_ids",
+          "note"
+        ],
+        "title": "TieGroup"
+      },
+      "UnboundedUnknown": {
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quote_id",
+          "field",
+          "reason"
+        ],
+        "title": "UnboundedUnknown"
+      }
+    }
+  }
+}
