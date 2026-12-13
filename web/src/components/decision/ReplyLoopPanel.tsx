@@ -147,8 +147,21 @@ export function ReplyLoopPanel({
               </span>
               {firstUpdate.freight_basis ? ` (${firstUpdate.freight_basis.replace("_", " ")})` : ""}
             </span>
-            <Chip tone="positive">Confidence {Math.round(firstUpdate.confidence * 100)}%</Chip>
+            <Chip tone={firstUpdate.needs_review ? "caution" : "positive"}>
+              {firstUpdate.needs_review ? "Check this · " : ""}Confidence{" "}
+              {Math.round(firstUpdate.confidence * 100)}%
+            </Chip>
           </div>
+
+          {(firstUpdate.needs_review || parsed?.note) && (
+            <p className="flex items-start gap-1.5 text-[13px] text-[var(--caution)] m-0">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                {parsed?.note ?? "This reading is uncertain."} Compare it with the reply before you
+                confirm.
+              </span>
+            </p>
+          )}
 
           <div className="rounded-[10px] rounded-bl-[3px] bg-[var(--surface-sunken)] border border-[var(--hairline)] px-3 py-2 text-[13px] text-[var(--ink)]">
             <mark className="rounded px-1 py-0.5 bg-[var(--accent)]/20 text-[var(--ink)]">

@@ -16,6 +16,7 @@ import { Chip } from "../ui/Chip";
 import { Segmented } from "../ui/Segmented";
 import { Skeleton } from "../ui/Skeleton";
 import { useToast } from "../ui/Toast";
+import { providerLabel } from "../../utils/formatters";
 
 type MessageApprovalProps = {
   request: AnalyzeRequest;
@@ -88,7 +89,7 @@ export function MessageApproval({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Chip tone="caution">Gate 2 · Owner approval</Chip>
-            {draftData && <Chip tone="neutral">Drafted by {draftData.provider}</Chip>}
+            {draftData && <Chip tone="neutral">{providerLabel(draftData.provider)}</Chip>}
           </div>
           <h2 className="text-[20px] font-semibold text-[var(--ink)]">
             Follow-up to {clarification.supplier_name}
@@ -165,6 +166,25 @@ export function MessageApproval({
                 </div>
               </div>
 
+              {messageText.trim() !== draftData.message_native.trim() && (
+                <div className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--caution)]/35 bg-[var(--caution)]/8 p-3 text-[13px] text-[var(--ink)]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[var(--caution)]" />
+                  <span>
+                    You edited this message, so the automatic check no longer covers it and the
+                    English meaning may not match. Make sure it does not mention other suppliers,
+                    their prices or your break-even price.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setMessageText(draftData.message_native)}
+                      disabled={approved}
+                      className="font-medium text-[var(--accent)] hover:underline cursor-pointer disabled:cursor-default"
+                    >
+                      Undo my edits
+                    </button>
+                  </span>
+                </div>
+              )}
+
               {/* Guardrail checklist */}
               {draftData.guardrail.passed ? (
                 <div className="rounded-[var(--radius-sm)] border border-[var(--positive)]/30 bg-[var(--positive)]/8 p-3 space-y-1.5">
@@ -217,7 +237,7 @@ export function MessageApproval({
               </label>
 
               <Button
-                disabled={!hasRead || !draftData.guardrail.passed}
+                disabled={!hasRead || !draftData.guardrail.passed || !messageText.trim()}
                 onClick={() => setApproved(true)}
                 icon={<Check className="h-4 w-4" />}
               >
