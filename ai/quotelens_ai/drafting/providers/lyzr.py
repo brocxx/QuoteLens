@@ -62,17 +62,13 @@ class LyzrProvider:
 
     def _call_agent(self, agent_id: str | None, message: str) -> str:
         api_key = (
-            self._settings.lyzr_api_key.get_secret_value().strip()
-            if self._settings.lyzr_api_key
-            else ""
+            self._settings.lyzr_api_key.get_secret_value().strip() if self._settings.lyzr_api_key else ""
         )
         base_url = (self._settings.lyzr_base_url or "").strip().rstrip("/")
         aid = (agent_id or "").strip()
 
         if not api_key or not base_url or not aid:
-            raise NotConfigured(
-                "Lyzr is not configured (need LYZR_API_KEY, LYZR_BASE_URL, and agent_id)"
-            )
+            raise NotConfigured("Lyzr is not configured (need LYZR_API_KEY, LYZR_BASE_URL, and agent_id)")
 
         url = f"{base_url}/v3/inference/chat/"
         payload = {
