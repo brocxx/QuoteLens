@@ -336,7 +336,8 @@ export function DecisionPage() {
           ]}
         />
 
-        {activeTab === "why" && <ExplainPanel result={activeResult} />}
+        {/* Explains the saved result, not what-if simulations: no paid model call per slider move. */}
+        {activeTab === "why" && <ExplainPanel result={record.analyzeResult} />}
 
         {activeTab === "suppliers" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
