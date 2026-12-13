@@ -49,20 +49,24 @@ function initIntervalField(field: Field<number>, fallbackRef: string): EditableI
     provenanceKind: "document",
     provenanceRef: field.source?.source_id ?? fallbackRef,
     provenanceSnippet: field.source?.snippet,
+    // Lets the request builder tell "still the document's number" from "owner typed a new one".
+    extractedValue: String(field.value),
   };
 }
 
-function initRow(q: ExtractedQuote): VerifiedQuoteRow {
+function initRow(q: ExtractedQuote, caseMaterial: string): VerifiedQuoteRow {
   const ref = `src-${q.quote_id}`;
   return {
     quoteId: q.quote_id,
     supplierName: q.supplier_name.value ?? `Supplier ${q.quote_id}`,
-    material: q.material.value ?? "",
+    // Unstated material: start from what the owner said they are buying, visibly, so it can be edited.
+    material: q.material.value ?? caseMaterial,
     grade: q.grade.value ?? "",
     spec: q.spec.value ?? "",
     price: q.price.value !== null ? String(q.price.value) : "",
     priceUnit: q.price_unit.value ?? "kg",
     kgPerUnit: "",
+    extractedPrice: q.price.value !== null ? String(q.price.value) : undefined,
     priceProvenance: {
       kind: "document",
       ref: q.price.source?.source_id ?? ref,
@@ -138,6 +142,9 @@ function IntervalFieldEditor({
         mode,
         provenanceKind: value.provenanceKind === "document" ? "rate_card" : value.provenanceKind,
         provenanceRef: value.provenanceKind === "document" ? "" : value.provenanceRef,
+        // The document's snippet supported one exact number, not the range typed now.
+        provenanceSnippet:
+          value.provenanceKind === "document" ? undefined : value.provenanceSnippet,
       });
     } else {
       onChange({ ...value, mode });
@@ -273,7 +280,15 @@ export function VerifyPage() {
   );
   const sources = record?.extractedBatch?.sources ?? [];
 
-  const [rows, setRows] = useState<VerifiedQuoteRow[]>(() => quotes.map(initRow));
+  const [rows, setRows] = useState<VerifiedQuoteRow[]>(() =>
+    quotes.map((q) => initRow(q, record?.materialLabel ?? "")),
+  );
+
+  // The engine compares material names as text: different wording means "incompatible".
+  const materialMismatch = useMemo(() => {
+    const names = new Set(rows.map((r) => r.material.trim().toLowerCase().replace(/\s+/g, " ")));
+    return names.size > 1;
+  }, [rows]);
   const [activeQuoteId, setActiveQuoteId] = useState<string>(() => quotes[0]?.quote_id ?? "");
   const [activeSource, setActiveSource] = useState<SourceRef | null>(() => {
     const first = quotes[0]?.price.source;
@@ -284,7 +299,10 @@ export function VerifyPage() {
     const initial: Record<string, boolean> = {};
     for (const q of quotes) {
       for (const k of ALL_FIELD_KEYS) {
-        initial[`${q.quote_id}:${k}`] = !q[k].needs_review;
+        // Unit and freight basis are edited in the price / freight cards, so their review flags
+        // count there: an unclear unit must never silently default to kg.
+        const companion = k === "price" ? q.price_unit : k === "freight" ? q.freight_basis : null;
+        initial[`${q.quote_id}:${k}`] = !q[k].needs_review && !(companion?.needs_review ?? false);
       }
     }
     return initial;
@@ -461,6 +479,39 @@ export function VerifyPage() {
           </Button>
         </Link>
       </div>
+
+      {record.extractedBatch.warnings.length > 0 && (
+        <Card padding="sm" className="border-l-[3px] border-l-[var(--caution)]">
+          <div className="flex items-start gap-2">
+            <AlertCircle
+              className="h-4 w-4 text-[var(--caution)] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <p className="text-[14px] font-semibold text-[var(--ink)] m-0">
+                Notes from reading your quotes
+              </p>
+              <ul className="list-disc pl-4 text-[13px] leading-[19px] text-[var(--muted)] space-y-0.5 m-0">
+                {record.extractedBatch.warnings.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {materialMismatch && (
+        <p
+          role="status"
+          className="flex items-start gap-2 text-[13px] leading-[19px] text-[var(--caution)] m-0"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          Material names differ between suppliers. Quotes are compared only when the material
+          matches exactly, so use the same name for the same material (a supplier with a different
+          one is set aside as not comparable).
+        </p>
+      )}
 
       {/* Split view: Left = Source document, Right = Supplier tabs + field cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
