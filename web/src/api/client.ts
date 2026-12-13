@@ -13,6 +13,9 @@ import type {
 import { mockAnalyze, mockDraft, mockExplain, mockExtract, mockParseReply } from "./mock";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
+// Extraction reads whole photos, PDFs and voice notes with a multimodal model. The backend allows
+// 60 s per model call plus one retry, so the browser must wait longer than the default.
+export const EXTRACT_TIMEOUT_MS = 120_000;
 
 export class ApiClientError extends Error {
   readonly code: string;
@@ -38,9 +41,13 @@ export function getApiBase(): string {
   return import.meta.env.VITE_API_BASE || "http://localhost:8000";
 }
 
-async function fetchJson<T>(path: string, init: RequestInit): Promise<T> {
+async function fetchJson<T>(
+  path: string,
+  init: RequestInit,
+  timeoutMs: number = DEFAULT_TIMEOUT_MS,
+): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${getApiBase()}${path}`, {
       ...init,
@@ -71,7 +78,11 @@ async function fetchJson<T>(path: string, init: RequestInit): Promise<T> {
   } catch (err) {
     if (err instanceof ApiClientError) throw err;
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new ApiClientError("timeout", "Request timed out after 30 seconds", 408);
+      throw new ApiClientError(
+        "timeout",
+        `Request timed out after ${Math.round(timeoutMs / 1000)} seconds`,
+        408,
+      );
     }
     throw new ApiClientError(
       "network_error",
@@ -101,7 +112,11 @@ export async function extract(
       form.append("hint_languages", lang);
     }
   }
-  return fetchJson<ExtractedBatch>("/api/extract", { method: "POST", body: form });
+  return fetchJson<ExtractedBatch>(
+    "/api/extract",
+    { method: "POST", body: form },
+    EXTRACT_TIMEOUT_MS,
+  );
 }
 
 export async function analyze(req: AnalyzeRequest): Promise<AnalyzeResult> {
