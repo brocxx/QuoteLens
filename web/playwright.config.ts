@@ -4,6 +4,14 @@ import { defineConfig, devices } from "@playwright/test";
 // E2E_REAL_API=1 runs the same flow against the merged FastAPI server on :8000 (start it first:
 // `uvicorn server.main:app --port 8000` from the repo root).
 const realApi = process.env.E2E_REAL_API === "1";
+// E2E_PORT lets tests run while you have the app open on 5173 (mock runs only: the backend's CORS
+// allows 5173, so real-API runs must use it). Vite refuses a second dev server for the same project,
+// so that mode serves a separate production build with `vite preview` instead.
+const port = process.env.E2E_PORT ?? "5173";
+const devServer = `npx vite --port ${port} --strictPort`;
+const previewServer =
+  `npx vite build --outDir .e2e-dist --emptyOutDir && ` +
+  `npx vite preview --outDir .e2e-dist --port ${port} --strictPort`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -13,7 +21,7 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: `http://localhost:${port}`,
     trace: "retain-on-failure",
   },
   projects: [
@@ -27,12 +35,12 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npx vite --port 5173 --strictPort",
-    url: "http://localhost:5173",
+    command: process.env.E2E_PORT ? previewServer : devServer,
+    url: `http://localhost:${port}`,
     reuseExistingServer: false,
     env: realApi
       ? { VITE_USE_MOCKS: "false", VITE_API_BASE: "http://localhost:8000" }
       : { VITE_USE_MOCKS: "true" },
-    timeout: 60_000,
+    timeout: 120_000,
   },
 });
