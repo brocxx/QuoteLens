@@ -18,7 +18,17 @@ from quotelens_ai.extraction import gemini_client
 from quotelens_ai.extraction.gemini_client import JsonLLM, LLMError, Part
 
 FIXTURES = Path(__file__).parent / "fixtures"
-REAL_GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
+
+
+def _real_key() -> str:
+    """Key for `live` tests: from the environment, else from ai/.env (read before tests blank it)."""
+    if os.environ.get("GEMINI_API_KEY"):
+        return os.environ["GEMINI_API_KEY"]
+    key = Settings().gemini_api_key
+    return key.get_secret_value() if key else ""
+
+
+REAL_GEMINI_KEY = _real_key()
 
 SAMPLE_A = "Sir PP granules 60/kg, transport 6/kg extra. Dispatch in 3 days"
 SAMPLE_B = "PP dana 56 rs kg. freight actual alag se"
@@ -36,7 +46,7 @@ def hermetic_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     for key, value in {
         "AI_MODE": "mock",
         "GEMINI_API_KEY": "",
-        "GEMINI_MODEL": "gemini-3.8-flash",
+        "GEMINI_MODEL": "gemini-3.5-flash-lite",
         "DRAFT_PROVIDER": "mock",
         "LYZR_API_KEY": "",
         "LYZR_AGENT_ID_DRAFT": "",
@@ -90,7 +100,7 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch) -> Callable[[list[Any]], FakeLLM]:
     def install(responses: list[Any]) -> FakeLLM:
         fake = FakeLLM(responses)
 
-        def make_client(_settings: Settings) -> JsonLLM:
+        def make_client(_settings: Settings, _timeout_s: float | None = None) -> JsonLLM:
             return fake
 
         monkeypatch.setattr(gemini_client, "make_client", make_client)

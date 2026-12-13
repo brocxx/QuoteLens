@@ -11,7 +11,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AI_DIR = Path(__file__).resolve().parent.parent
 
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 class Settings(BaseSettings):
@@ -32,7 +32,8 @@ class Settings(BaseSettings):
     lyzr_agent_id_draft: str | None = None
     lyzr_agent_id_explain: str | None = None
     lyzr_base_url: str | None = None
-    ai_timeout_s: float = 20.0
+    ai_timeout_s: float = 20.0  # drafts, explanations, reply parsing (then fall back)
+    ai_extract_timeout_s: float = 60.0  # multimodal extraction reads whole files: give it longer
 
     @property
     def gemini_configured(self) -> bool:
