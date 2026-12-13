@@ -25,8 +25,12 @@ npm run lint          # ESLint (typescript-eslint runs on the TypeScript 6 API, 
 npm run format:check  # Prettier
 npm run test          # Vitest unit & component tests
 npm run build         # Typecheck + production Vite bundle
-npm run test:e2e      # Playwright happy path at 1440 px and 390 px, against the mocks
+npm run test:e2e      # Playwright: happy path (1440 + 390 px), axe WCAG AA in light + dark, keyboard
 ```
+
+QA results (Lighthouse, axe, visual review) are in [`docs/QA.md`](docs/QA.md); screenshots of every screen
+at 1440 / 768 / 390 px are in [`docs/screenshots/`](docs/screenshots). Regenerate them with
+`SCREENSHOTS=1 npx playwright test screenshots --project=desktop`.
 
 First Playwright run only: `npx playwright install chromium`.
 
