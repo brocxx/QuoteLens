@@ -2,7 +2,15 @@ import { AlertCircle, Check, FileText } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { analyze, ApiClientError } from "../api/client";
-import type { ExtractedQuote, Field, Provenance, SourceRef, Unit } from "../api/types";
+import type {
+  ExtractedQuote,
+  Field,
+  Interval,
+  Provenance,
+  QuoteInput,
+  SourceRef,
+  Unit,
+} from "../api/types";
 import { StepRail } from "../components/layout/StepRail";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -42,6 +50,7 @@ function initIntervalField(field: Field<number>, fallbackRef: string): EditableI
   if (field.value === null) {
     return { mode: "unknown", lo: "", hi: "", provenanceKind: "rate_card", provenanceRef: "" };
   }
+  const ref = field.source?.source_id ?? fallbackRef;
   return {
     mode: "exact",
     lo: String(field.value),
@@ -51,6 +60,57 @@ function initIntervalField(field: Field<number>, fallbackRef: string): EditableI
     provenanceSnippet: field.source?.snippet,
     // Lets the request builder tell "still the document's number" from "owner typed a new one".
     extractedValue: String(field.value),
+    extractedRef: ref,
+    extractedSnippet: field.source?.snippet,
+  };
+}
+
+/** Rebuild an editor field from what was sent to the engine last time ("Edit inputs"). */
+function intervalFromRequest(
+  iv: Interval | null,
+  extracted: EditableIntervalField,
+): EditableIntervalField {
+  const keep = {
+    extractedValue: extracted.extractedValue,
+    extractedRef: extracted.extractedRef,
+    extractedSnippet: extracted.extractedSnippet,
+  };
+  if (iv === null) {
+    return {
+      mode: "unknown",
+      lo: "",
+      hi: "",
+      provenanceKind: "rate_card",
+      provenanceRef: "",
+      ...keep,
+    };
+  }
+  return {
+    mode: iv.lo === iv.hi ? "exact" : "range",
+    lo: String(iv.lo),
+    hi: String(iv.hi),
+    provenanceKind: iv.provenance.kind,
+    provenanceRef: iv.provenance.ref,
+    provenanceSnippet: iv.provenance.snippet,
+    ...keep,
+  };
+}
+
+function rowFromRequest(q: QuoteInput, extracted: VerifiedQuoteRow): VerifiedQuoteRow {
+  return {
+    ...extracted,
+    supplierName: q.supplier_name,
+    material: q.material,
+    grade: q.grade ?? "",
+    spec: q.spec ?? "",
+    price: String(q.price.value.lo),
+    priceUnit: q.price.unit,
+    kgPerUnit: q.price.kg_per_unit !== undefined ? String(q.price.kg_per_unit) : "",
+    priceProvenance: q.price.value.provenance,
+    freight: intervalFromRequest(q.freight?.value ?? null, extracted.freight),
+    freightBasis: q.freight?.basis ?? extracted.freightBasis,
+    gstRatePct: intervalFromRequest(q.gst_rate_pct, extracted.gstRatePct),
+    paymentDays: intervalFromRequest(q.payment_days, extracted.paymentDays),
   };
 }
 
@@ -146,6 +206,21 @@ function IntervalFieldEditor({
         provenanceSnippet:
           value.provenanceKind === "document" ? undefined : value.provenanceSnippet,
       });
+    } else if (mode === "exact") {
+      // Back to the document's own number and citation if there is one; never keep a range's min.
+      onChange(
+        value.extractedValue !== undefined
+          ? {
+              ...value,
+              mode,
+              lo: value.extractedValue,
+              hi: value.extractedValue,
+              provenanceKind: "document",
+              provenanceRef: value.extractedRef ?? value.provenanceRef,
+              provenanceSnippet: value.extractedSnippet,
+            }
+          : { ...value, mode, lo: "", hi: "", provenanceKind: "owner_input", provenanceRef: "" },
+      );
     } else {
       onChange({ ...value, mode });
     }
@@ -280,8 +355,14 @@ export function VerifyPage() {
   );
   const sources = record?.extractedBatch?.sources ?? [];
 
+  // "Edit inputs" reopens this page: start from what was verified last time, not from scratch.
+  const previous = record?.analyzeRequest?.quotes;
   const [rows, setRows] = useState<VerifiedQuoteRow[]>(() =>
-    quotes.map((q) => initRow(q, record?.materialLabel ?? "")),
+    quotes.map((q) => {
+      const fresh = initRow(q, record?.materialLabel ?? "");
+      const sent = previous?.find((p) => p.quote_id === q.quote_id);
+      return sent ? rowFromRequest(sent, fresh) : fresh;
+    }),
   );
 
   // The engine compares material names as text: different wording means "incompatible".
@@ -302,7 +383,8 @@ export function VerifyPage() {
         // Unit and freight basis are edited in the price / freight cards, so their review flags
         // count there: an unclear unit must never silently default to kg.
         const companion = k === "price" ? q.price_unit : k === "freight" ? q.freight_basis : null;
-        initial[`${q.quote_id}:${k}`] = !q[k].needs_review && !(companion?.needs_review ?? false);
+        initial[`${q.quote_id}:${k}`] =
+          Boolean(previous) || (!q[k].needs_review && !(companion?.needs_review ?? false));
       }
     }
     return initial;
@@ -327,6 +409,10 @@ export function VerifyPage() {
 
   const validationError = useMemo(() => {
     for (const r of rows) {
+      if (!r.grade.trim()) {
+        // Without a grade the engine cannot compare this supplier and silently sets it aside.
+        return `Enter a grade for ${r.supplierName} (e.g. Homopolymer), or it cannot be compared.`;
+      }
       const p = Number(r.price);
       if (!r.price.trim() || !Number.isFinite(p) || p < 0) {
         return `Enter a valid price for ${r.supplierName}.`;
@@ -772,7 +858,8 @@ export function VerifyPage() {
         </div>
       </div>
 
-      {(validationError || submitError) && (
+      {/* Validation shows once every field is reviewed, i.e. when it is what blocks calculating. */}
+      {((remainingReviewCount === 0 && validationError) || submitError) && (
         <div
           role="alert"
           className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-[14px] text-[var(--danger)]"

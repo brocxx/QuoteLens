@@ -11,6 +11,9 @@ export type EditableIntervalField = {
   provenanceSnippet?: string;
   /** The value as extracted from the document, if any. Editing it makes the owner the source. */
   extractedValue?: string;
+  /** Where the extracted value came from, so switching back to "Exact" restores its citation. */
+  extractedRef?: string;
+  extractedSnippet?: string;
 };
 
 export type VerifiedQuoteRow = {
