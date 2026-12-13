@@ -95,3 +95,72 @@ describe("buildAnalyzeRequest", () => {
     expect(req.quotes[0].freight).toBeNull();
   });
 });
+
+describe("provenance follows who supplied the number", () => {
+  const build = (row: VerifiedQuoteRow) =>
+    buildAnalyzeRequest({
+      requestId: "req-p",
+      materialLabel: "PP",
+      orderQtyKg: 1000,
+      basis: "net_cost",
+      requiredGrade: null,
+      costOfCapitalPct: 14,
+      itcEligible: true,
+      rows: [row],
+    }).quotes[0];
+
+  it("keeps document provenance when the extracted value is unchanged", () => {
+    const q = build({
+      ...baseRow,
+      extractedPrice: "56",
+      freight: {
+        mode: "exact",
+        lo: "6",
+        hi: "6",
+        provenanceKind: "document",
+        provenanceRef: "src-A",
+        provenanceSnippet: "transport 6/kg extra",
+        extractedValue: "6",
+      },
+    });
+    expect(q.price.value.provenance).toEqual(baseRow.priceProvenance);
+    expect(q.freight?.value.provenance).toEqual({
+      kind: "document",
+      ref: "src-A",
+      snippet: "transport 6/kg extra",
+    });
+  });
+
+  it("switches to owner_input when the owner edits an extracted number", () => {
+    const q = build({
+      ...baseRow,
+      price: "55",
+      extractedPrice: "56",
+      freight: {
+        mode: "exact",
+        lo: "7",
+        hi: "7",
+        provenanceKind: "document",
+        provenanceRef: "src-A",
+        provenanceSnippet: "transport 6/kg extra",
+        extractedValue: "6",
+      },
+    });
+    expect(q.price.value.provenance).toEqual({ kind: "owner_input", ref: "owner-verified" });
+    expect(q.freight?.value.provenance).toEqual({ kind: "owner_input", ref: "owner-verified" });
+  });
+
+  it("treats a value typed into an unknown field as owner input", () => {
+    const q = build({
+      ...baseRow,
+      gstRatePct: {
+        mode: "exact",
+        lo: "18",
+        hi: "18",
+        provenanceKind: "rate_card",
+        provenanceRef: "",
+      },
+    });
+    expect(q.gst_rate_pct?.provenance).toEqual({ kind: "owner_input", ref: "owner-verified" });
+  });
+});

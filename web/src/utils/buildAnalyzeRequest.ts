@@ -9,6 +9,8 @@ export type EditableIntervalField = {
   provenanceKind: Provenance["kind"];
   provenanceRef: string;
   provenanceSnippet?: string;
+  /** The value as extracted from the document, if any. Editing it makes the owner the source. */
+  extractedValue?: string;
 };
 
 export type VerifiedQuoteRow = {
@@ -21,6 +23,8 @@ export type VerifiedQuoteRow = {
   priceUnit: Unit;
   kgPerUnit: string;
   priceProvenance: Provenance;
+  /** The price as extracted from the document, if any. */
+  extractedPrice?: string;
   freight: EditableIntervalField;
   freightBasis: "per_kg" | "per_tonne" | "per_order";
   gstRatePct: EditableIntervalField;
@@ -38,17 +42,49 @@ export type BuildRequestParams = {
   rows: VerifiedQuoteRow[];
 };
 
+const OWNER_INPUT: Provenance = { kind: "owner_input", ref: "owner-verified" };
+
+function sameNumber(a: string | undefined, b: string): boolean {
+  return a !== undefined && a.trim() !== "" && Number(a) === Number(b);
+}
+
+/**
+ * Provenance must describe where the number really came from. An exact value is only "document"
+ * when it is still the extracted number; once the owner types a different one (or fills in an
+ * unknown), the owner is the source and the original snippet no longer applies.
+ */
+export function provenanceFor(field: EditableIntervalField): Provenance {
+  if (field.mode === "exact") {
+    if (field.provenanceKind === "document" && sameNumber(field.extractedValue, field.lo)) {
+      return {
+        kind: "document",
+        ref: field.provenanceRef.trim() || "owner-verified",
+        ...(field.provenanceSnippet ? { snippet: field.provenanceSnippet } : {}),
+      };
+    }
+    return OWNER_INPUT;
+  }
+  // Range: the owner chose the source type and typed a reference.
+  return {
+    kind: field.provenanceKind,
+    ref: field.provenanceRef.trim() || "owner-verified",
+    ...(field.provenanceSnippet ? { snippet: field.provenanceSnippet } : {}),
+  };
+}
+
+export function priceProvenanceFor(row: VerifiedQuoteRow): Provenance {
+  if (row.extractedPrice === undefined || sameNumber(row.extractedPrice, row.price)) {
+    return row.priceProvenance;
+  }
+  return OWNER_INPUT;
+}
+
 function toInterval(field: EditableIntervalField): Interval | null {
   if (field.mode === "unknown") return null;
   const lo = Number(field.lo);
   const hi = field.mode === "exact" ? lo : Number(field.hi);
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return null;
-  const provenance: Provenance = {
-    kind: field.provenanceKind,
-    ref: field.provenanceRef.trim() || "owner-verified",
-    ...(field.provenanceSnippet ? { snippet: field.provenanceSnippet } : {}),
-  };
-  return { lo, hi, provenance };
+  return { lo, hi, provenance: provenanceFor(field) };
 }
 
 export function buildAnalyzeRequest(params: BuildRequestParams): AnalyzeRequest {
@@ -57,7 +93,7 @@ export function buildAnalyzeRequest(params: BuildRequestParams): AnalyzeRequest 
     const priceInterval: Interval = {
       lo: Number.isFinite(priceNum) ? priceNum : 0,
       hi: Number.isFinite(priceNum) ? priceNum : 0,
-      provenance: row.priceProvenance,
+      provenance: priceProvenanceFor(row),
     };
 
     const kgPerUnitNum = Number(row.kgPerUnit);
