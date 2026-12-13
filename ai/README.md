@@ -84,9 +84,10 @@ per request. Pasted text is split into messages at blank lines and at WhatsApp s
 Fallback is automatic: chosen provider -> Gemini -> mock. The response's `provider` field says which
 one actually wrote the text, so the UI can show "Drafted by Lyzr agent" honestly.
 
-> **Status of Lyzr:** the Lyzr request format has not been supplied yet, so `LyzrProvider` is a labelled
-> stub (`# VERIFY AGAINST LYZR DOCS`) that raises `NotConfigured`, and the chain falls back to Gemini.
-> Paste the example request from the Lyzr API panel and implement `_call_agent()` exactly like it.
+> **Lyzr is live.** `LyzrProvider` calls `POST {LYZR_BASE_URL}/v3/inference/chat/` with the `x-api-key`
+> header and the agent ID (QuoteLens Drafter / QuoteLens Explainer), and parses the agent's JSON answer.
+> Verified on 2026-12-13 against the real agents: drafts in en / hi / kn and explanations all pass the
+> guardrail (see `eval/README.md`). Any Lyzr failure falls back to Gemini, then to the templates.
 
 ## Tests, lint, types
 

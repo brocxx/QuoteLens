@@ -32,6 +32,31 @@ intent, discount, deadline, cost of capital, advance, wrong script, too long).
 
 ## Latest results (pasted from the script, 2026-12-13)
 
+### Live: Gemini extraction + Lyzr agents drafting (`DRAFT_PROVIDER=lyzr`)
+
+```
+QuoteLens AI eval | AI_MODE=live | extraction: Gemini gemini-3.5-flash-lite | samples: 30
+languages: en 19, hi 2, hinglish 6, kn 3
+draft providers used: lyzr 12
+
+| Metric                                    | Result            |
+|-------------------------------------------|-------------------|
+| Field accuracy (stated values)            | 102/105 (97.1%)   |
+| Null correctness (unknowns left null)     | 82/83 (98.8%)     |
+| Snippet validity (verbatim in source)     | 139/139 (100.0%)  |
+| Quote count / expected error              | 29/30 (96.7%)     |
+| Draft guardrail pass rate                 | 12/12 (100.0%)    |
+| Guardrail catch rate (bad drafts blocked) | 12/12 (100.0%)    |
+
+Misses:
+  en-07: q1.freight_basis: got None, expected 'per_kg'
+  en-10: q1.freight: got None, expected 0; q1.freight_basis: got None, expected 'per_kg'
+  adv-05: 2 quotes, expected 1; q1.price: got 58.0, expected None
+```
+
+All 12 drafts were written by the real QuoteLens Drafter agent on Lyzr and all passed the deterministic
+guardrail. Extraction is unchanged (Gemini), so the extraction rows match the run below.
+
 ### Live: Gemini `gemini-3.5-flash-lite` (free-tier key)
 
 ```

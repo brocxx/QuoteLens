@@ -15,10 +15,11 @@ Decisions taken where the brief or the contract left room. Each one is the simpl
    `gemini-3.1-flash-lite` 5.4 s, both exactly right; `gemini-3.8-flash` 33-60 s or HTTP 503 (overloaded);
    `gemini-3.6-flash` HTTP 504 after 90 s. Live tests (`pytest -m live`) and the live eval have been run
    with it (results in `eval/README.md`). Any model from the structured-output support table can be set.
-3. **Lyzr.** The real inference request format has not been supplied. `LyzrProvider` raises
-   `NotConfigured` (marked `# VERIFY AGAINST LYZR DOCS`), so `DRAFT_PROVIDER=lyzr` falls back to Gemini,
-   then to the mock. To finish it: paste Lyzr's example request and implement `_call_agent()` exactly
-   like it.
+3. **Lyzr.** Implemented from the agent's API panel example (`POST /v3/inference/chat/`, `x-api-key`
+   header, body `user_id` / `agent_id` / `session_id` / `message`). A fresh `session_id` per call keeps
+   requests independent. The agent's answer is read from `response` (or `agent_response` / `message` /
+   `output`), with Markdown code fences stripped, then validated against the same schema as Gemini's.
+   Timeout is `AI_TIMEOUT_S`; any failure falls back to Gemini, then to the templates.
 4. **Temperatures.** Extraction and reply parsing 0, explanation 0.1, drafting 0.2.
 4b. **Free-tier quota.** Measured with the real key: the 429 names the quota
     `GenerateRequestsPerMinutePerProjectPerModel-FreeTier` with value 15 and a `retryDelay` (26 s). It is

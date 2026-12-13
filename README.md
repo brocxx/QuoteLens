@@ -20,6 +20,7 @@ ranking comes from deterministic Python, and nothing is sent or ordered without 
 python -m venv .venv && .venv\Scripts\Activate.ps1      # macOS/Linux: source .venv/bin/activate
 pip install -e engine -e ai fastapi uvicorn
 cp ai/.env.example ai/.env                              # add GEMINI_API_KEY, set AI_MODE=live
+                                                        # optional: DRAFT_PROVIDER=lyzr + LYZR_* keys
 uvicorn server.main:app --port 8000
 
 # 2. Frontend, in a second terminal
@@ -31,5 +32,8 @@ VITE_USE_MOCKS=false npm run dev                        # PowerShell: $env:VITE_
 Open http://localhost:5173. Without a Gemini key (`AI_MODE=mock`, the default) the backend still runs end to
 end with the offline parser and template drafts. With `VITE_USE_MOCKS=true` (the default) the web app runs
 with no backend at all.
+
+Drafts and explanations come from the Lyzr agents when `DRAFT_PROVIDER=lyzr`, falling back to Gemini and
+then built-in templates; the UI shows which one wrote each text.
 
 Health checks: `GET /api/health/engine`, `GET /api/health/ai`. Each folder's README has its own tests.
