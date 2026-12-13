@@ -9,17 +9,21 @@ Decisions taken where the brief or the contract left room. Each one is the simpl
    `types.Part.from_text`, `types.Part.from_bytes`, `response.text`) were read from the installed
    package source. Structured output uses `response_mime_type="application/json"` plus
    `response_schema=<Pydantic class>`; the SDK converts `Optional[...]` to `nullable` (checked offline).
-2. **Model choice: `gemini-3.8-flash`.** The official Gemini models page lists Gemini 3.8 Flash as the
-   current stable Flash model, and the structured-output guide lists it as supporting JSON schemas. It
-   takes images, PDFs and audio. It is the default for `GEMINI_MODEL` and in `.env.example`. If your key
-   does not have access to it, set `GEMINI_MODEL` to another model from the structured-output support
-   table. **No live call has been made**: no `GEMINI_API_KEY` was available while building, so the live
-   tests (`pytest -m live`) are skipped and every Gemini path is tested against a scripted fake.
+2. **Model choice: `gemini-3.5-flash-lite`** (default for `GEMINI_MODEL`). The official Gemini docs list
+   it as a stable model with image/PDF/audio input and JSON-schema output. It was picked by measurement
+   on 2026-12-13 with a real key, on the three golden samples: `gemini-3.5-flash-lite` 4.0 s and
+   `gemini-3.1-flash-lite` 5.4 s, both exactly right; `gemini-3.8-flash` 33-60 s or HTTP 503 (overloaded);
+   `gemini-3.6-flash` HTTP 504 after 90 s. Live tests (`pytest -m live`) and the live eval have been run
+   with it (results in `eval/README.md`). Any model from the structured-output support table can be set.
 3. **Lyzr.** The real inference request format has not been supplied. `LyzrProvider` raises
    `NotConfigured` (marked `# VERIFY AGAINST LYZR DOCS`), so `DRAFT_PROVIDER=lyzr` falls back to Gemini,
    then to the mock. To finish it: paste Lyzr's example request and implement `_call_agent()` exactly
    like it.
 4. **Temperatures.** Extraction and reply parsing 0, explanation 0.1, drafting 0.2.
+4a. **Timeouts and retries.** Drafts, explanations and reply parsing: 20 s (`AI_TIMEOUT_S`, as briefed),
+    then the next provider. Extraction: 60 s (`AI_EXTRACT_TIMEOUT_S`), because the 20 s deadline made
+    Gemini answer HTTP 504 and live extraction silently fall back. HTTP 429/503 are retried once after
+    1.5 s. The web client waits 120 s for `/api/extract`.
 
 ## Extraction
 5. **Quintal is not tonne.** The brief says to map "quintal, qtl, ton/tonne/MT -> tonne". A quintal is
@@ -55,6 +59,14 @@ Decisions taken where the brief or the contract left room. Each one is the simpl
     canonical type. Anything else is 415 `unsupported_media_type`.
 15. **Multipart field names.** The contract says `files[]`; plain `files` is also accepted.
     `hint_languages` is a comma-separated string (`en,hi`).
+15a. **Canonical material names.** The engine compares `material` as text, so "PP granules" and
+    "PP dana" would be "incompatible". Known materials (PP, HDPE, LDPE, ABS, MS sheet, TMT, cotton and
+    polyester yarn, in English, Hindi and Kannada spellings) get one canonical name, e.g.
+    "Polypropylene granules"; the supplier's own words stay as the snippet. Found in the live end-to-end run.
+15b. **Freight basis must be written.** A model-supplied `freight_basis` with no supporting word in its
+    snippet ("transport 2 rs") is cleared to `null` with review (E1: never infer).
+15c. **Model finds nothing, parser finds a quote.** In live mode, if Gemini returns no quote for readable
+    text but the offline parser finds one ("PP 56"), the parser's reading is shown with a warning.
 16. **Extra extraction checks beyond E2.** Every numeric value must also appear in its own snippet
     (`payment_days = 0` may come from "advance", freight `0` from "included"); otherwise confidence drops
     to 0.3 and the field needs review.

@@ -65,10 +65,11 @@ per request. Pasted text is split into messages at blank lines and at WhatsApp s
 |---|---|---|
 | `AI_MODE` | `mock` | `live` calls Gemini / Lyzr. `mock` never touches the network: offline text parser, template drafts and explanations. The app always runs. |
 | `GEMINI_API_KEY` | empty | Gemini Developer API key |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | must support image/PDF/audio input and JSON schema output (see ASSUMPTIONS.md) |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | must support image/PDF/audio input and JSON schema output; chosen by measured speed and accuracy (see ASSUMPTIONS.md) |
 | `DRAFT_PROVIDER` | `mock` | `lyzr`, `gemini` or `mock` for drafts and explanations |
 | `LYZR_API_KEY`, `LYZR_AGENT_ID_DRAFT`, `LYZR_AGENT_ID_EXPLAIN`, `LYZR_BASE_URL` | empty | from the Lyzr Agent Studio API panel |
-| `AI_TIMEOUT_S` | `20` | per LLM call; on timeout the next provider is tried |
+| `AI_TIMEOUT_S` | `20` | per draft / explain / reply-parse call; on timeout the next provider is tried |
+| `AI_EXTRACT_TIMEOUT_S` | `60` | per extraction call (whole images, PDFs, audio); HTTP 429/503 are retried once |
 
 ## Switching providers
 
@@ -94,8 +95,9 @@ ruff check . && ruff format --check .
 mypy quotelens_ai tests eval
 ```
 
-Latest run (2026-12-13, Python 3.11.9): `167 passed, 2 skipped` (the 2 skipped are the `live` tests,
-since no key was available), `ruff`: all checks passed, `mypy --strict`: no issues in 34 files.
+Latest run (2026-12-13, Python 3.11.9, with a real `GEMINI_API_KEY` in `ai/.env`): `172 passed`
+(including the 2 `live` Gemini tests, which are skipped when no key is set), `ruff`: all checks passed,
+`mypy --strict`: no issues in 34 files.
 
 ## Evaluation
 
@@ -104,8 +106,8 @@ python eval/run_eval.py --mode mock    # or set AI_MODE=live with a key
 ```
 
 See [`eval/README.md`](eval/README.md) for the 30 labelled samples (English, Hinglish, Hindi, Kannada,
-multi-supplier and 5 adversarial) and the latest table as printed by the script. Only offline-mode results
-exist so far; the live Gemini path has not been measured.
+multi-supplier and 5 adversarial) and the tables printed by the script, for both the live Gemini model
+and the offline parser.
 
 ## Layout
 
