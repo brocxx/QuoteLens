@@ -12,6 +12,7 @@ build/
 .hypothesis/
 
 # Environment & secrets
+/env
 .env
 .env.local
 
@@ -29,3 +30,4 @@ Thumbs.db
 02_DISHA_frontend_prompt.md
 03_RAKSHA_ai_layer_prompt.md
 04_SETUP_MERGE_and_LYZR_guide.md
+.vercel

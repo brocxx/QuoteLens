@@ -38,7 +38,7 @@ export function shouldUseMocks(): boolean {
 }
 
 export function getApiBase(): string {
-  return import.meta.env.VITE_API_BASE || "http://localhost:8000";
+  return import.meta.env.VITE_API_BASE || "";
 }
 
 async function fetchJson<T>(

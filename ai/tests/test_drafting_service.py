@@ -1,4 +1,4 @@
-"""Phase 4: providers, fallback chain (lyzr -> gemini -> mock), regeneration, explain service."""
+"""Phase 4: providers, strict selected-provider chain, regeneration, explain service."""
 
 from __future__ import annotations
 
@@ -44,8 +44,8 @@ def draft_req(lang: str = "hi", field: str = "freight") -> DraftRequest:
 
 
 def test_provider_order() -> None:
-    assert provider_order(Settings(ai_mode="live", draft_provider="lyzr")) == ["lyzr", "gemini", "mock"]
-    assert provider_order(Settings(ai_mode="live", draft_provider="gemini")) == ["gemini", "mock"]
+    assert provider_order(Settings(ai_mode="live", draft_provider="lyzr")) == ["lyzr"]
+    assert provider_order(Settings(ai_mode="live", draft_provider="gemini")) == ["gemini"]
     assert provider_order(Settings(ai_mode="live", draft_provider="mock")) == ["mock"]
     assert provider_order(Settings(ai_mode="mock", draft_provider="lyzr")) == ["mock"]
 
@@ -55,32 +55,33 @@ def test_lyzr_stub_raises_not_configured() -> None:
         LyzrProvider(Settings()).draft(draft_input(draft_req()))
 
 
-def test_lyzr_falls_back_to_gemini(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
+def test_lyzr_does_not_fall_back_to_gemini(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
     fake_llm([GOOD_HI])
-    r = draft(draft_req(), live_settings(draft_provider="lyzr"))
-    assert r.provider == "gemini" and r.guardrail.passed and r.message_native == GOOD_HI["message_native"]
+    with pytest.raises(RuntimeError, match="all providers failed"):
+        draft(draft_req(), live_settings(draft_provider="lyzr"))
 
 
-def test_lyzr_and_gemini_fail_fall_back_to_mock(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
+def test_lyzr_failure_does_not_fall_back_to_mock(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
     fake_llm([LLMError("HTTP 503")])
-    r = draft(draft_req(), live_settings(draft_provider="lyzr"))
-    assert r.provider == "mock" and r.guardrail.passed
+    with pytest.raises(RuntimeError, match="all providers failed"):
+        draft(draft_req(), live_settings(draft_provider="lyzr"))
 
 
-def test_gemini_timeout_falls_back_to_mock(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
+def test_gemini_timeout_does_not_fall_back(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
     fake_llm([LLMError("Gemini call failed: ReadTimeout")])
-    r = draft(draft_req("kn"), live_settings())
-    assert r.provider == "mock" and r.language == "kn"
+    with pytest.raises(RuntimeError, match="all providers failed"):
+        draft(draft_req("kn"), live_settings())
 
 
-def test_no_key_falls_back_to_mock() -> None:
-    r = draft(draft_req(), Settings(ai_mode="live", draft_provider="gemini"))
-    assert r.provider == "mock"
+def test_no_key_does_not_fall_back() -> None:
+    with pytest.raises(RuntimeError, match="all providers failed"):
+        draft(draft_req(), Settings(ai_mode="live", draft_provider="gemini"))
 
 
-def test_gemini_bad_json_falls_back(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
+def test_gemini_bad_json_does_not_fall_back(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
     fake_llm(['{"message_native": 1}'])
-    assert draft(draft_req(), live_settings()).provider == "mock"
+    with pytest.raises(RuntimeError, match="all providers failed"):
+        draft(draft_req(), live_settings())
 
 
 def test_guardrail_failure_regenerates_once(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
@@ -183,11 +184,15 @@ def test_explain_gemini_invented_number_regenerated(fake_llm: Callable[[list[Any
     assert "allowed_numbers" in (fake.calls[0]["parts"][0].text or "")
 
 
-def test_explain_falls_back_on_failure(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
+def test_explain_does_not_fall_back_on_failure(fake_llm: Callable[[list[Any]], FakeLLM]) -> None:
     fake_llm([LLMError("HTTP 500")])
-    r = explain(ExplainRequest.model_validate({"result": load("analyze.result.v2.json"), "language": "hi"}),
-                live_settings(draft_provider="lyzr"))  # fmt: skip
-    assert r.provider == "mock" and r.guardrail.passed
+    with pytest.raises(RuntimeError, match="all providers failed"):
+        explain(
+            ExplainRequest.model_validate(
+                {"result": load("analyze.result.v2.json"), "language": "hi"}
+            ),
+            live_settings(draft_provider="lyzr"),
+        )
 
 
 def test_cache_is_bounded() -> None:
