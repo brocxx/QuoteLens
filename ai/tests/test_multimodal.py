@@ -1,4 +1,4 @@
-"""Phase 2: images, PDFs and audio. Fixtures are generated in code (Pillow PNG, fpdf2 PDF)."""
+"""Images, PDFs and audio. Fixtures are generated in code (Pillow PNG, fpdf2 PDF)."""
 
 from __future__ import annotations
 

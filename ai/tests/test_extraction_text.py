@@ -1,4 +1,4 @@
-"""Phase 1: text extraction. Rules E1-E6 on the deterministic parser and on (fake) Gemini output."""
+"""Text extraction: Rules E1-E6 on the deterministic parser and on (fake) Gemini output."""
 
 from __future__ import annotations
 

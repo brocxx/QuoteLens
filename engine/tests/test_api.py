@@ -1,4 +1,4 @@
-"""Phase 4 tests for FastAPI router, dev_app, error shapes, performance, and demo CLI."""
+"""Tests for the FastAPI router, dev_app, error shapes, performance, and demo CLI."""
 
 from __future__ import annotations
 

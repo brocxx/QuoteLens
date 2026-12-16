@@ -1,4 +1,4 @@
-"""Phase 1 unit tests for R1 (units), R2 (comparability), and R3 (landed cost)."""
+"""Unit tests for R1 (units), R2 (comparability), and R3 (landed cost)."""
 
 from __future__ import annotations
 

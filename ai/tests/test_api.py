@@ -1,4 +1,4 @@
-"""Phase 0: every endpoint answers with schema-valid data in AI_MODE=mock; errors follow ApiError."""
+"""Every endpoint answers with schema-valid data in AI_MODE=mock; errors follow ApiError."""
 
 from __future__ import annotations
 

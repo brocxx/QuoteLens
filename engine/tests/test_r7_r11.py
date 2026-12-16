@@ -1,4 +1,4 @@
-"""Phase 3 tests for R7-R11, full golden fixtures v1 & v2, sensitivity, and flip thresholds."""
+"""Tests for R7-R11, full golden fixtures v1 & v2, sensitivity, and flip thresholds."""
 
 from __future__ import annotations
 

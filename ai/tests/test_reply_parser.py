@@ -1,4 +1,4 @@
-"""Phase 3: supplier reply parsing."""
+"""Supplier reply parsing."""
 
 from __future__ import annotations
 

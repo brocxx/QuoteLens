@@ -1,4 +1,4 @@
-"""Phase 4: providers, fallback chain (lyzr -> gemini -> mock), regeneration, explain service."""
+"""Providers, fallback chain (lyzr -> gemini -> mock), regeneration, explain service."""
 
 from __future__ import annotations
 

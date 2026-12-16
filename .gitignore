@@ -25,9 +25,6 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Local team prompt/guide docs (excluded from repo)
-01_EKANSH_engine_prompt.md
-02_DISHA_frontend_prompt.md
-03_RAKSHA_ai_layer_prompt.md
-04_SETUP_MERGE_and_LYZR_guide.md
+# Local planning notes (kept out of the repo)
+/0[0-9]_*.md
 .vercel

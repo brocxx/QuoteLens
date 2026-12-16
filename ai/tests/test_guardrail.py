@@ -1,4 +1,4 @@
-"""Phase 4: deterministic guardrail, 20+ cases."""
+"""Deterministic guardrail, 20+ cases."""
 
 from __future__ import annotations
 

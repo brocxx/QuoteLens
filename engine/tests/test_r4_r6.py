@@ -1,4 +1,4 @@
-"""Phase 2 tests for R4 (dominance), R5 (max regret), R6 (interim pick, ties)."""
+"""Tests for R4 (dominance), R5 (max regret), R6 (interim pick, ties)."""
 
 from __future__ import annotations
 

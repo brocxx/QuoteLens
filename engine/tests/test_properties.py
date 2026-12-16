@@ -1,4 +1,4 @@
-"""Phase 5 Hypothesis property tests (acceptance test 5a-5f)."""
+"""Hypothesis property tests for the engine's core invariants (5a-5f)."""
 
 from __future__ import annotations
 
