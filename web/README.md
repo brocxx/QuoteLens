@@ -29,7 +29,7 @@ npm run test:e2e      # Playwright: happy path (1440 + 390 px), axe WCAG AA in l
 ```
 
 QA results (Lighthouse, axe, visual review) are in [`docs/QA.md`](docs/QA.md); screenshots of every screen
-at 1440 / 768 / 390 px are in [`docs/screenshots/`](docs/screenshots). Regenerate them with
+at 1440 px and 390 px are in [`docs/screenshots/`](docs/screenshots). Regenerate them with
 `SCREENSHOTS=1 npx playwright test screenshots --project=desktop`.
 
 First Playwright run only: `npx playwright install chromium`.
