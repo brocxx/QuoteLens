@@ -39,7 +39,10 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
     env: realApi
-      ? { VITE_USE_MOCKS: "false", VITE_API_BASE: "http://localhost:8000" }
+      ? {
+          VITE_USE_MOCKS: "false",
+          VITE_API_BASE: process.env.E2E_API_BASE ?? "http://localhost:8000",
+        }
       : { VITE_USE_MOCKS: "true" },
     timeout: 120_000,
   },
