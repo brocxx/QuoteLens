@@ -46,7 +46,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // Hysteresis: shrinking the header (h-18 -> h-14) makes the page 16px
+    // shorter, which near the bottom of a short page clamps scrollY back under
+    // a single threshold and flips the header back, causing a jitter loop.
+    // Separate enter/leave thresholds (gap > 16px) keep it stable.
+    const onScroll = () =>
+      setScrolled((prev) => (prev ? window.scrollY > 8 : window.scrollY > 64));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
