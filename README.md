@@ -37,3 +37,7 @@ Drafts and explanations come from the Lyzr agents when `DRAFT_PROVIDER=lyzr`, fa
 then built-in templates; the UI shows which one wrote each text.
 
 Health checks: `GET /api/health/engine`, `GET /api/health/ai`. Each folder's README has its own tests.
+
+## Deploy
+
+API on Render, web app on Vercel: see [`DEPLOY.md`](DEPLOY.md).
