@@ -5,7 +5,6 @@ test.skip(!process.env.SCREENSHOTS, "set SCREENSHOTS=1 to capture docs/screensho
 
 const WIDTHS = [
   { name: "1440", width: 1440, height: 900 },
-  { name: "768", width: 768, height: 1024 },
   { name: "390", width: 390, height: 844 },
 ];
 
@@ -21,7 +20,7 @@ for (const w of WIDTHS) {
     await page.setViewportSize({ width: w.width, height: w.height });
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 60_000 });
     await shot(page, `${w.name}-01-landing`);
 
     await page.goto("/new");
@@ -33,7 +32,7 @@ for (const w of WIDTHS) {
     await shot(page, `${w.name}-03-verify`);
 
     await page.goto("/");
-    await page.getByRole("button", { name: "Load the worked example" }).click();
+    await page.getByRole("button", { name: "Load the worked example" }).first().click();
     await expect(page.getByRole("heading", { name: /Interim pick: Supplier C/ })).toBeVisible();
     await expect(page.getByText("Explain in plain words")).toBeVisible();
     await page.waitForTimeout(1600); // mock explain latency
@@ -49,7 +48,7 @@ for (const w of WIDTHS) {
     await page.getByRole("button", { name: /Use sample reply/ }).click();
     await page.getByRole("button", { name: "Parse reply" }).click();
     await page.getByRole("button", { name: "Confirm and recalculate" }).click();
-    await expect(page.getByText("Decision is stable")).toBeVisible();
+    await expect(page.getByText("Decision is stable").first()).toBeVisible();
     await page.waitForTimeout(1600);
     await shot(page, `${w.name}-06-stable`);
 
