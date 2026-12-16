@@ -38,7 +38,18 @@ export function shouldUseMocks(): boolean {
 }
 
 export function getApiBase(): string {
-  return import.meta.env.VITE_API_BASE || "http://localhost:8000";
+  // Production builds must be told where the API lives (VITE_API_BASE, e.g. the Render URL);
+  // otherwise they call the same origin. Local `npm run dev` defaults to the backend on :8000.
+  return import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? "http://localhost:8000" : "");
+}
+
+/**
+ * Wake a sleeping backend (Render's free tier idles after ~15 minutes and takes up to a minute to
+ * start) as soon as the app opens, so the owner's first real request does not hit a cold start.
+ */
+export function warmUpBackend(): void {
+  if (shouldUseMocks()) return;
+  void fetch(`${getApiBase()}/api/health/engine`).catch(() => undefined);
 }
 
 async function fetchJson<T>(
