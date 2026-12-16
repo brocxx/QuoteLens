@@ -1,0 +1,44 @@
+# Render Blueprint for the QuoteLens backend (engine + AI layer behind one FastAPI app).
+# Render dashboard -> New -> Blueprint -> pick this repo. Secrets marked `sync: false` are asked for
+# once in the dashboard; they are never stored in the repo.
+services:
+  - type: web
+    name: quotelens-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install --upgrade pip && pip install ./engine ./ai "uvicorn>=0.56.0,<1.0"
+    startCommand: uvicorn server.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health/engine
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Browser origins allowed to call the API: your Vercel URL(s), comma-separated.
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AI_MODE
+        value: live
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.1-flash-lite,gemini-3.8-flash
+      - key: GEMINI_RPM_PER_MODEL
+        value: "14"
+      - key: DRAFT_PROVIDER
+        value: lyzr
+      - key: LYZR_API_KEY
+        sync: false
+      - key: LYZR_AGENT_ID_DRAFT
+        sync: false
+      - key: LYZR_AGENT_ID_EXPLAIN
+        sync: false
+      - key: LYZR_BASE_URL
+        value: https://agent-prod.studio.lyzr.ai
+      - key: AI_TIMEOUT_S
+        value: "20"
+      - key: AI_EXTRACT_TIMEOUT_S
+        value: "60"
